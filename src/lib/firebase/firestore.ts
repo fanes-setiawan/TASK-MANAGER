@@ -47,6 +47,30 @@ export async function saveUserRoleAfterLogin(user: User): Promise<UserProfile> {
   }
 }
 
+export interface AnnualRenewal {
+  year: number;
+  amount: number;
+  isPaid: boolean;
+  paidDate?: string;
+  notes?: string;
+}
+
+export interface TeamPayout {
+  id?: string;
+  createdBy: string;
+  createdAt?: any;
+  payoutDate: string;
+  projectIds: string[];
+  projectNames: string[];
+  totalCollected: number;
+  mySharePercent: number;
+  partnerSharePercent: number;
+  myShareAmount: number;
+  partnerShareAmount: number;
+  proofUrl?: string;
+  notes?: string;
+}
+
 export interface ProjectData {
   id?: string;
   projectName: string;
@@ -58,6 +82,23 @@ export interface ProjectData {
   currency: string;
   ratePerPoint: number;
   configJson: string;
+  projectType?: "personal" | "team"; // default: "personal"
+  // Team investment & app release tracking
+  appStatus?: "active" | "inactive";
+  uploadDate?: string;
+  releaseDate?: string;
+  totalCost?: number;
+  downPayment?: number;
+  remainingPayment?: number;
+  paymentStatus?: "Lunas" | "DP" | "Belum Bayar" | "Batal";
+  invoiceUrl?: string;
+  invoiceFileName?: string;
+  mySharePercentage?: number;
+  partnerSharePercentage?: number;
+  annualRenewals?: AnnualRenewal[];
+  isWithdrawn?: boolean;
+  withdrawnDate?: string;
+  payoutId?: string;
   clientLogoUrl?: string;
   clientLogoPublicId?: string;
   createdAt?: any;
@@ -776,5 +817,72 @@ export async function getDocumentViews(projectId: string): Promise<DocumentView[
       toDate: () => new Date(v.viewedAt)
     }
   }));
+}
+
+export async function saveTeamPayout(payout: Omit<TeamPayout, "id" | "createdAt">, userId: string) {
+  const { collection, addDoc, serverTimestamp, doc, updateDoc } = await import("firebase/firestore");
+  const payoutsRef = collection(db, "team_payouts");
+  
+  const docRef = await addDoc(payoutsRef, {
+    ...payout,
+    createdBy: userId,
+    createdAt: serverTimestamp()
+  });
+
+  // Mark all related projects as withdrawn
+  for (const projId of payout.projectIds) {
+    const projRef = doc(db, "projects", projId);
+    await updateDoc(projRef, {
+      isWithdrawn: true,
+      withdrawnDate: payout.payoutDate,
+      payoutId: docRef.id
+    });
+  }
+
+  return docRef.id;
+}
+
+export async function getTeamPayouts(userId: string): Promise<TeamPayout[]> {
+  const { collection, getDocs, query, where, orderBy } = await import("firebase/firestore");
+  const payoutsRef = collection(db, "team_payouts");
+  
+  try {
+    const q = query(payoutsRef, where("createdBy", "==", userId), orderBy("createdAt", "desc"));
+    const snap = await getDocs(q);
+    const results: TeamPayout[] = [];
+    snap.forEach((d) => {
+      results.push({ id: d.id, ...d.data() } as TeamPayout);
+    });
+    return results;
+  } catch (e) {
+    // Fallback if index on createdAt is building
+    const qFallback = query(payoutsRef, where("createdBy", "==", userId));
+    const snap = await getDocs(qFallback);
+    const results: TeamPayout[] = [];
+    snap.forEach((d) => {
+      results.push({ id: d.id, ...d.data() } as TeamPayout);
+    });
+    return results.sort((a, b) => (b.payoutDate || "").localeCompare(a.payoutDate || ""));
+  }
+}
+
+export async function deleteTeamPayout(payoutId: string, projectIds: string[]) {
+  const { doc, deleteDoc, updateDoc } = await import("firebase/firestore");
+  const payoutRef = doc(db, "team_payouts", payoutId);
+  await deleteDoc(payoutRef);
+
+  // Unmark projects
+  for (const projId of projectIds) {
+    try {
+      const projRef = doc(db, "projects", projId);
+      await updateDoc(projRef, {
+        isWithdrawn: false,
+        withdrawnDate: null,
+        payoutId: null
+      });
+    } catch (e) {
+      console.warn("Failed to unmark project on payout deletion", projId, e);
+    }
+  }
 }
 

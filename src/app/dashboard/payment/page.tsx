@@ -106,7 +106,9 @@ export default function PaymentPage() {
         setAuthUid(user.uid);
         try {
           const data = await getProjects(user.uid);
-          setProjects(data);
+          // Keep all existing projects (where projectType is undefined or 'personal') in Payment
+          const personalProjects = data.filter(p => !p.projectType || p.projectType === "personal");
+          setProjects(personalProjects);
         } catch (error) {
           console.error("Failed to fetch projects for payments", error);
         } finally {

@@ -123,7 +123,7 @@ function SharedPaymentPageContent() {
              return timeB - timeA;
            });
 
-           let visible = data.filter(p => !(p as any).paymentHidden);
+           let visible = data.filter(p => !(p as any).paymentHidden && (!p.projectType || p.projectType === "personal"));
            if (targetCompany !== "All") {
              const target = targetCompany.trim().toLowerCase();
              visible = visible.filter(p => {

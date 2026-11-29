@@ -201,6 +201,14 @@ export default function DashboardLayout({
             <span className={styles.navLabel}>Payment</span>
           </Link>
           <Link
+            href="/dashboard/team-projects"
+            className={`${styles.navItem} ${pathname === "/dashboard/team-projects" ? styles.active : ""
+              }`}
+          >
+            <span className="material-symbols-outlined">diversity_3</span>
+            <span className={styles.navLabel}>Project Tim</span>
+          </Link>
+          <Link
             href="/dashboard/api-tester"
             className={`${styles.navItem} ${pathname === "/dashboard/api-tester" ? styles.active : ""
               }`}

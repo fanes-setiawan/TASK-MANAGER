@@ -54,6 +54,7 @@ export default function NewProjectPage() {
     address: "",
     currency: "IDR (Rp)",
     ratePerPoint: 3000,
+    projectType: "personal" as "personal" | "team",
     clientLogoUrl: "",
     clientLogoPublicId: "",
   });
@@ -242,19 +243,37 @@ export default function NewProjectPage() {
       const user = auth.currentUser;
       if (!user) throw new Error("User not logged in");
 
+      const isTeam = formData.projectType === "team";
       const projectId = await saveProject({
         ...formData,
-        configJson
+        configJson,
+        projectType: formData.projectType || "personal",
+        ...(isTeam ? {
+          appStatus: "active",
+          paymentStatus: "Belum Bayar",
+          totalCost: parsedData.totalCost || 0,
+          downPayment: 0,
+          remainingPayment: parsedData.totalCost || 0,
+          mySharePercentage: 60,
+          partnerSharePercentage: 40,
+          annualRenewals: []
+        } : {})
       }, user.uid);
       
       await addNotification(
         user.uid,
-        "Proposal Generated",
-        `Your proposal for ${formData.projectName || "a new project"} is ready.`,
-        `/dashboard/proposal-preview?projectId=${projectId}`
+        isTeam ? "Project Tim Dibuat" : "Proposal Generated",
+        isTeam 
+          ? `Project tim untuk ${formData.projectName || "aplikasi baru"} siap dipantau.`
+          : `Your proposal for ${formData.projectName || "a new project"} is ready.`,
+        isTeam ? "/dashboard/team-projects" : `/dashboard/proposal-preview?projectId=${projectId}`
       );
       
-      router.push(`/dashboard/proposal-preview?projectId=${projectId}`);
+      if (isTeam) {
+        router.push("/dashboard/team-projects");
+      } else {
+        router.push(`/dashboard/proposal-preview?projectId=${projectId}`);
+      }
     } catch (error) {
       console.error(error);
       alert("Error saving project");
@@ -304,6 +323,29 @@ export default function NewProjectPage() {
           </div>
           
           <div className={styles.formGrid}>
+            <div className={styles.inputGroup} style={{ gridColumn: "1 / -1", background: "rgba(255, 255, 255, 0.03)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.08)" }}>
+              <label className={styles.label} style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "6px", fontWeight: 600 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: "18px", color: formData.projectType === "team" ? "#3b82f6" : "#10b981" }}>
+                  {formData.projectType === "team" ? "diversity_3" : "person"}
+                </span>
+                Tipe Proyek (Kepemilikan)
+              </label>
+              <select 
+                className={styles.input} 
+                value={formData.projectType} 
+                onChange={e => setFormData({...formData, projectType: e.target.value as "personal" | "team"})}
+                style={{ fontWeight: 500, fontSize: "14px" }}
+              >
+                <option value="personal">💼 Project Saya (Masuk ke Payment Utama)</option>
+                <option value="team">🤝 Project Tim (Investasi / Bagi Hasil & Jasa Rilis)</option>
+              </select>
+              <span style={{ fontSize: "12px", color: "#94a3b8", marginTop: "6px", display: "block", lineHeight: "1.4" }}>
+                {formData.projectType === "team" 
+                  ? "✨ Project Tim akan masuk ke menu khusus 'Project Tim / Investasi' (fitur pelacakan rilis aplikasi, bagi hasil 60%:40%, upload invoice, dan perpanjangan tahunan)."
+                  : "💼 Project Saya akan masuk dan tercatat di menu 'Payment' utama seperti biasa."}
+              </span>
+            </div>
+
             <div className={styles.inputGroup}>
               <label className={styles.label}>Project Name</label>
               <input className={styles.input} type="text" placeholder="e.g. Fintech Mobile App v3" value={formData.projectName} onChange={e => setFormData({...formData, projectName: e.target.value})} />
