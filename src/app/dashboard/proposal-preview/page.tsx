@@ -52,6 +52,55 @@ function ProposalPreviewContent() {
   const [jsonEditorValue, setJsonEditorValue] = useState("");
   const [isSavingJson, setIsSavingJson] = useState(false);
 
+  // Project Type State
+  const [isUpdatingType, setIsUpdatingType] = useState(false);
+  const [typeToast, setTypeToast] = useState("");
+
+  const handleUpdateProjectType = async (newType: "personal" | "team") => {
+    if (!projectId || !projectData) return;
+    try {
+      setIsUpdatingType(true);
+      const isTeam = newType === "team";
+      const updatedCost = projectData.totalCost || totalCost || 0;
+      const updatedDp = projectData.downPayment || 0;
+      const updatedRemaining = Math.max(0, updatedCost - updatedDp);
+
+      await updateProject(projectId, {
+        projectType: newType,
+        ...(isTeam ? {
+          totalCost: updatedCost,
+          downPayment: updatedDp,
+          remainingPayment: updatedRemaining,
+          appStatus: projectData.appStatus || "active",
+          paymentStatus: projectData.paymentStatus || "Belum Bayar",
+          mySharePercentage: projectData.mySharePercentage || 60,
+          partnerSharePercentage: projectData.partnerSharePercentage || 40,
+        } : {})
+      });
+
+      setProjectData({
+        ...projectData,
+        projectType: newType,
+        ...(isTeam ? {
+          totalCost: updatedCost,
+          downPayment: updatedDp,
+          remainingPayment: updatedRemaining,
+          appStatus: projectData.appStatus || "active",
+          paymentStatus: projectData.paymentStatus || "Belum Bayar",
+          mySharePercentage: projectData.mySharePercentage || 60,
+          partnerSharePercentage: projectData.partnerSharePercentage || 40,
+        } : {})
+      });
+
+      setTypeToast(`Tipe proyek diubah ke ${newType === "team" ? "Project Tim" : "Project Saya"}!`);
+      setTimeout(() => setTypeToast(""), 3500);
+    } catch (err: any) {
+      alert("Gagal mengubah tipe proyek: " + err.message);
+    } finally {
+      setIsUpdatingType(false);
+    }
+  };
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth <= 768) {
@@ -1051,6 +1100,60 @@ function ProposalPreviewContent() {
           <input type="file" hidden ref={fileInputRef} onChange={handleLogoUpload} accept="image/*" />
 
           <div className={styles.propertiesList}>
+
+            {/* Project Type Ownership Selector */}
+            <div className={styles.propGroup}>
+              <div className={styles.projectTypeWrapper}>
+                <div className={styles.projectTypeHeader}>
+                  <label className={styles.propLabel} style={{ margin: 0, fontWeight: 700 }}>Tipe Proyek</label>
+                  <span className={projectData?.projectType === "team" ? styles.typeBadgeTeam : styles.typeBadgePersonal}>
+                    {isUpdatingType ? "Menyimpan..." : (projectData?.projectType === "team" ? "🤝 Tim / Investasi" : "💼 Personal")}
+                  </span>
+                </div>
+
+                <div className={styles.typeOptionCards}>
+                  <div
+                    className={`${styles.typeOptionCard} ${(!projectData?.projectType || projectData.projectType === "personal") ? styles.typeOptionCardActivePersonal : ""}`}
+                    onClick={() => !isUpdatingType && handleUpdateProjectType("personal")}
+                    title="Jadikan Project Saya (Masuk ke Payment utama)"
+                  >
+                    <div className={styles.typeIconBoxPersonal}>
+                      <span className="material-symbols-outlined">person</span>
+                    </div>
+                    <div className={styles.typeOptionText}>
+                      <div className={styles.typeOptionTitle}>Project Saya</div>
+                      <div className={styles.typeOptionDesc}>Masuk ke menu Payment utama</div>
+                    </div>
+                    {(!projectData?.projectType || projectData.projectType === "personal") && (
+                      <span className={`material-symbols-outlined ${styles.typeCheckIcon}`}>check_circle</span>
+                    )}
+                  </div>
+
+                  <div
+                    className={`${styles.typeOptionCard} ${projectData?.projectType === "team" ? styles.typeOptionCardActiveTeam : ""}`}
+                    onClick={() => !isUpdatingType && handleUpdateProjectType("team")}
+                    title="Jadikan Project Tim (Masuk ke menu Project Tim)"
+                  >
+                    <div className={styles.typeIconBoxTeam}>
+                      <span className="material-symbols-outlined">diversity_3</span>
+                    </div>
+                    <div className={styles.typeOptionText}>
+                      <div className={styles.typeOptionTitle}>Project Tim (Investasi)</div>
+                      <div className={styles.typeOptionDesc}>Bagi hasil 60%:40% & rilis aplikasi</div>
+                    </div>
+                    {projectData?.projectType === "team" && (
+                      <span className={`material-symbols-outlined ${styles.typeCheckIconTeam}`}>check_circle</span>
+                    )}
+                  </div>
+                </div>
+
+                {typeToast && (
+                  <div style={{ fontSize: "11px", color: "#16a34a", fontWeight: 600, textAlign: "center", animation: "fadeIn 0.2s" }}>
+                    ✓ {typeToast}
+                  </div>
+                )}
+              </div>
+            </div>
 
             <div className={styles.propGroup}>
               <label className={styles.propLabel}>Project Data</label>

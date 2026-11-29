@@ -26,6 +26,7 @@ export default function ProjectsPage() {
   const [projectToEdit, setProjectToEdit] = useState<ProjectData | null>(null);
   const [editName, setEditName] = useState("");
   const [editClient, setEditClient] = useState("");
+  const [editType, setEditType] = useState<"personal" | "team">("personal");
 
   const fetchProjects = async (uid: string) => {
     try {
@@ -127,19 +128,28 @@ export default function ProjectsPage() {
     setProjectToEdit(project);
     setEditName(project.projectName);
     setEditClient(project.clientName);
+    setEditType((project.projectType as any) || "personal");
     setEditModalOpen(true);
   };
 
   const executeEdit = async () => {
     if (!projectToEdit?.id) return;
     try {
+      const isTeam = editType === "team";
       await updateProject(projectToEdit.id, {
         projectName: editName,
-        clientName: editClient
+        clientName: editClient,
+        projectType: editType,
+        ...(isTeam && !projectToEdit.totalCost ? {
+          appStatus: projectToEdit.appStatus || "active",
+          paymentStatus: projectToEdit.paymentStatus || "Belum Bayar",
+          mySharePercentage: projectToEdit.mySharePercentage || 60,
+          partnerSharePercentage: projectToEdit.partnerSharePercentage || 40,
+        } : {})
       });
       setProjects(projects.map(p => 
         p.id === projectToEdit.id 
-          ? { ...p, projectName: editName, clientName: editClient } 
+          ? { ...p, projectName: editName, clientName: editClient, projectType: editType } 
           : p
       ));
       setEditModalOpen(false);
@@ -435,6 +445,52 @@ export default function ProjectsPage() {
                 onChange={(e) => setEditClient(e.target.value)}
                 placeholder="e.g. ACME Corp"
               />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label>Tipe Proyek (Kepemilikan)</label>
+              <div className={styles.projectTypeWrapper}>
+                <div className={styles.projectTypeHeader}>
+                  <span style={{ fontSize: "12px", color: "#64748b" }}>Status Kepemilikan:</span>
+                  <span className={editType === "team" ? styles.typeBadgeTeam : styles.typeBadgePersonal}>
+                    {editType === "team" ? "🤝 Tim / Investasi" : "💼 Personal"}
+                  </span>
+                </div>
+
+                <div className={styles.typeOptionCards}>
+                  <div
+                    className={`${styles.typeOptionCard} ${editType === "personal" ? styles.typeOptionCardActivePersonal : ""}`}
+                    onClick={() => setEditType("personal")}
+                  >
+                    <div className={styles.typeIconBoxPersonal}>
+                      <span className="material-symbols-outlined">person</span>
+                    </div>
+                    <div className={styles.typeOptionText}>
+                      <div className={styles.typeOptionTitle}>Project Saya</div>
+                      <div className={styles.typeOptionDesc}>Masuk ke menu Payment utama</div>
+                    </div>
+                    {editType === "personal" && (
+                      <span className={`material-symbols-outlined ${styles.typeCheckIcon}`}>check_circle</span>
+                    )}
+                  </div>
+
+                  <div
+                    className={`${styles.typeOptionCard} ${editType === "team" ? styles.typeOptionCardActiveTeam : ""}`}
+                    onClick={() => setEditType("team")}
+                  >
+                    <div className={styles.typeIconBoxTeam}>
+                      <span className="material-symbols-outlined">diversity_3</span>
+                    </div>
+                    <div className={styles.typeOptionText}>
+                      <div className={styles.typeOptionTitle}>Project Tim (Investasi)</div>
+                      <div className={styles.typeOptionDesc}>Bagi hasil 60%:40% & rilis aplikasi</div>
+                    </div>
+                    {editType === "team" && (
+                      <span className={`material-symbols-outlined ${styles.typeCheckIconTeam}`}>check_circle</span>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
             <div className={styles.modalActions}>
               <button className={styles.btnCancel} onClick={() => setEditModalOpen(false)}>Cancel</button>

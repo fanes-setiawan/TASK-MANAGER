@@ -323,27 +323,52 @@ export default function NewProjectPage() {
           </div>
           
           <div className={styles.formGrid}>
-            <div className={styles.inputGroup} style={{ gridColumn: "1 / -1", background: "rgba(255, 255, 255, 0.03)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.08)" }}>
-              <label className={styles.label} style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "6px", fontWeight: 600 }}>
-                <span className="material-symbols-outlined" style={{ fontSize: "18px", color: formData.projectType === "team" ? "#3b82f6" : "#10b981" }}>
-                  {formData.projectType === "team" ? "diversity_3" : "person"}
+            <div className={styles.projectTypeWrapper}>
+              <div className={styles.projectTypeHeader}>
+                <label className={styles.label} style={{ margin: 0, fontWeight: 700, fontSize: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: "20px", color: formData.projectType === "team" ? "#2563eb" : "#059669" }}>
+                    {formData.projectType === "team" ? "diversity_3" : "person"}
+                  </span>
+                  Tipe Proyek (Kepemilikan)
+                </label>
+                <span className={formData.projectType === "team" ? styles.typeBadgeTeam : styles.typeBadgePersonal}>
+                  {formData.projectType === "team" ? "🤝 Tim / Investasi" : "💼 Personal"}
                 </span>
-                Tipe Proyek (Kepemilikan)
-              </label>
-              <select 
-                className={styles.input} 
-                value={formData.projectType} 
-                onChange={e => setFormData({...formData, projectType: e.target.value as "personal" | "team"})}
-                style={{ fontWeight: 500, fontSize: "14px" }}
-              >
-                <option value="personal">💼 Project Saya (Masuk ke Payment Utama)</option>
-                <option value="team">🤝 Project Tim (Investasi / Bagi Hasil & Jasa Rilis)</option>
-              </select>
-              <span style={{ fontSize: "12px", color: "#94a3b8", marginTop: "6px", display: "block", lineHeight: "1.4" }}>
-                {formData.projectType === "team" 
-                  ? "✨ Project Tim akan masuk ke menu khusus 'Project Tim / Investasi' (fitur pelacakan rilis aplikasi, bagi hasil 60%:40%, upload invoice, dan perpanjangan tahunan)."
-                  : "💼 Project Saya akan masuk dan tercatat di menu 'Payment' utama seperti biasa."}
-              </span>
+              </div>
+
+              <div className={styles.typeOptionCardsGrid}>
+                <div 
+                  className={`${styles.typeOptionCard} ${formData.projectType === "personal" ? styles.typeOptionCardActivePersonal : ""}`}
+                  onClick={() => setFormData({...formData, projectType: "personal"})}
+                >
+                  <div className={styles.typeIconBoxPersonal}>
+                    <span className="material-symbols-outlined">person</span>
+                  </div>
+                  <div className={styles.typeOptionText}>
+                    <div className={styles.typeOptionTitle}>Project Saya</div>
+                    <div className={styles.typeOptionDesc}>Masuk ke menu Payment utama untuk pelacakan tagihan & proposal reguler.</div>
+                  </div>
+                  {formData.projectType === "personal" && (
+                    <span className={`material-symbols-outlined ${styles.typeCheckIcon}`}>check_circle</span>
+                  )}
+                </div>
+
+                <div 
+                  className={`${styles.typeOptionCard} ${formData.projectType === "team" ? styles.typeOptionCardActiveTeam : ""}`}
+                  onClick={() => setFormData({...formData, projectType: "team"})}
+                >
+                  <div className={styles.typeIconBoxTeam}>
+                    <span className="material-symbols-outlined">diversity_3</span>
+                  </div>
+                  <div className={styles.typeOptionText}>
+                    <div className={styles.typeOptionTitle}>Project Tim (Investasi)</div>
+                    <div className={styles.typeOptionDesc}>Bagi hasil 60%:40%, rilis Play Store/App Store, invoice & tagihan tahunan.</div>
+                  </div>
+                  {formData.projectType === "team" && (
+                    <span className={`material-symbols-outlined ${styles.typeCheckIconTeam}`}>check_circle</span>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className={styles.inputGroup}>
