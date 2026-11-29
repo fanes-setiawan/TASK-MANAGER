@@ -100,6 +100,7 @@ export interface ProjectData {
   isWithdrawn?: boolean;
   withdrawnDate?: string;
   payoutId?: string;
+  notes?: string;
   clientLogoUrl?: string;
   clientLogoPublicId?: string;
   createdAt?: any;
