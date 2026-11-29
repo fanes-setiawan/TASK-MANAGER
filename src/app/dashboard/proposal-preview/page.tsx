@@ -10,6 +10,7 @@ import { auth } from "@/lib/firebase/client";
 function ProposalPreviewContent() {
   const searchParams = useSearchParams();
   const projectId = searchParams.get("projectId");
+  const autoPrint = searchParams.get("autoPrint");
   const [projectData, setProjectData] = useState<ProjectData | null>(null);
   const [documentViews, setDocumentViews] = useState<DocumentView[]>([]);
   const [showViewsModal, setShowViewsModal] = useState(false);
@@ -114,6 +115,15 @@ function ProposalPreviewContent() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (autoPrint === "true" && !loading && projectData) {
+      const timer = setTimeout(() => {
+        window.print();
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [autoPrint, loading, projectData]);
 
   const handleCopyJsonScope = () => {
     if (projectData?.configJson) {

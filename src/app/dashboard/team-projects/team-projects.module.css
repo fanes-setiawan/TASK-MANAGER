@@ -2,29 +2,34 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 32px;
-  max-width: 1440px;
+  padding: 28px 32px;
+  max-width: 1560px;
   margin: 0 auto;
   width: 100%;
   background-color: #f8fafc;
   min-height: 100vh;
+  box-sizing: border-box;
 }
 
 /* Header */
 .headerRow {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 4px;
+  background: white;
+  padding: 16px 24px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .headerLeft h2 {
-  font-size: 26px;
+  font-size: 24px;
   color: #0f172a;
   font-weight: 700;
-  margin: 0 0 6px 0;
+  margin: 0 0 4px 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -32,75 +37,44 @@
 
 .headerLeft p {
   color: #64748b;
-  font-size: 14px;
+  font-size: 13px;
   margin: 0;
 }
 
-.headerActions {
+.headerNavTabs {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
   flex-wrap: wrap;
 }
 
-.btnPrimary {
+.tabBtn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #2563eb;
-  color: white;
-  border: none;
-  padding: 10px 18px;
+  padding: 8px 16px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #475569;
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.tabBtn:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.tabBtnActive {
+  background: #2563eb !important;
+  color: white !important;
   box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
-}
-
-.btnPrimary:hover {
-  background-color: #1d4ed8;
-}
-
-.btnSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #ffffff;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btnSecondary:hover {
-  background-color: #f1f5f9;
-  border-color: #94a3b8;
-}
-
-.btnEmerald {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #059669;
-  color: white;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
-}
-
-.btnEmerald:hover {
-  background-color: #047857;
 }
 
 /* Summary Grid */
@@ -112,15 +86,20 @@
 
 .summaryCard {
   background: white;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 20px;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
   gap: 8px;
   position: relative;
-  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.summaryCard:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.05);
 }
 
 .summaryCardTop {
@@ -130,8 +109,8 @@
 }
 
 .summaryLabel {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -139,14 +118,12 @@
 
 .summaryIcon {
   font-size: 20px !important;
-  color: #3b82f6;
-  background: #eff6ff;
-  padding: 6px;
-  border-radius: 8px;
+  padding: 8px;
+  border-radius: 10px;
 }
 
 .summaryValue {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -168,10 +145,88 @@
   margin-top: 4px;
 }
 
-/* Filter Bar */
+/* Payment Progress Bar Banner (Point 6) */
+.paymentProgressBarCard {
+  background: white;
+  border-radius: 14px;
+  padding: 20px 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paymentProgressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.paymentProgressTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paymentProgressLegend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.legendDotPaid {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.legendDotUnpaid {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f97316;
+}
+
+.multiProgressBar {
+  width: 100%;
+  height: 14px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.progressSegmentPaid {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #059669);
+  transition: width 0.4s ease;
+}
+
+.progressSegmentUnpaid {
+  height: 100%;
+  background: linear-gradient(90deg, #f97316, #ea580c);
+  transition: width 0.4s ease;
+}
+
+/* Filter Bar (Point 7) */
 .filterBar {
   background: white;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 16px 20px;
   border: 1px solid #e2e8f0;
   display: flex;
@@ -202,13 +257,14 @@
 }
 
 .searchInput {
-  padding: 8px 16px 8px 36px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 9px 36px 9px 38px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 13px;
   width: 260px;
   outline: none;
   transition: all 0.2s;
+  background: #ffffff;
 }
 
 .searchInput:focus {
@@ -216,40 +272,76 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+.clearSearchBtn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+}
+
 .filterSelect {
-  padding: 8px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  padding: 9px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
   font-size: 13px;
+  font-weight: 500;
   color: #334155;
   background-color: white;
   outline: none;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .filterSelect:focus {
   border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .selectedBadge {
   background: #eff6ff;
   color: #1d4ed8;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  border: 1px solid #bfdbfe;
 }
 
-/* Spreadsheet Table Styling */
-.tableContainer {
+/* Horizontal Scroll Table Container (Point 10) */
+.tableScrollWrapper {
   background: white;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid #cbd5e1;
-  overflow-x: auto;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  overflow-x: auto;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tableScrollWrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.tableScrollWrapper::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.tableScrollWrapper::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.tableScrollWrapper::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .sheetTable {
@@ -257,10 +349,10 @@
   border-collapse: collapse;
   text-align: left;
   font-size: 13px;
-  min-width: 1100px;
+  min-width: 1400px; /* Point 10: Ensures no truncation, scrolls smoothly */
 }
 
-/* Main Super Header (inspired by user spreadsheet #9fc5e8 / #cfe2f3) */
+/* Spreadsheet Headers */
 .superHeaderRow th {
   background-color: #9fc5e8;
   color: #0f172a;
@@ -306,7 +398,7 @@
 }
 
 .appNameText {
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
   font-size: 14px;
 }
@@ -318,12 +410,17 @@
   background-color: #dcfce7;
   color: #15803d;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 8px;
   border-radius: 12px;
   width: fit-content;
   cursor: pointer;
   border: 1px solid #bbf7d0;
+  transition: all 0.2s;
+}
+
+.statusActivePill:hover {
+  opacity: 0.85;
 }
 
 .statusInactivePill {
@@ -333,39 +430,89 @@
   background-color: #f1f5f9;
   color: #64748b;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 8px;
   border-radius: 12px;
   width: fit-content;
   cursor: pointer;
   border: 1px solid #e2e8f0;
+  transition: all 0.2s;
 }
 
-.clientCol {
+.statusInactivePill:hover {
+  opacity: 0.85;
+}
+
+/* Phone & Copy (Point 9) */
+.phoneWrapper {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
 }
 
-.clientName {
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.clientPhone {
+.phoneLink {
   color: #0284c7;
   font-size: 12px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   text-decoration: none;
 }
 
-.clientPhone:hover {
+.phoneLink:hover {
   text-decoration: underline;
 }
 
-/* Keterangan Badge (Spreadsheet style green badge) */
+.copyPhoneBtn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.copyPhoneBtn:hover {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+/* Proposal & File Buttons (Point 4 & 11) */
+.docActionsCol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+
+.btnActionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btnActionIcon:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+/* Status Badges */
 .badgeLunas {
   background-color: #166534;
   color: #ffffff;
@@ -380,7 +527,6 @@
   gap: 4px;
   border: none;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .badgeDP {
@@ -434,9 +580,9 @@
   color: #166534;
   border: 1px solid #bbf7d0;
   font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
 }
 
 .pendingWithdrawTag {
@@ -444,9 +590,9 @@
   color: #854d0e;
   border: 1px solid #fef08a;
   font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
 }
 
 .actionBtnGroup {
@@ -457,11 +603,11 @@
 }
 
 .iconBtn {
-  background: none;
+  background: white;
   border: 1px solid #e2e8f0;
   color: #475569;
-  border-radius: 6px;
-  padding: 5px;
+  border-radius: 8px;
+  padding: 6px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -478,6 +624,67 @@
   background: #fee2e2;
   color: #dc2626;
   border-color: #fca5a5;
+}
+
+/* Standardized Buttons (Point 11) */
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+}
+
+.btnPrimary:hover {
+  background-color: #1d4ed8;
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnSecondary:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.btnEmerald {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #059669;
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
+}
+
+.btnEmerald:hover {
+  background-color: #047857;
 }
 
 /* Modals */
@@ -497,7 +704,7 @@
   background: white;
   border-radius: 16px;
   width: 100%;
-  max-width: 650px;
+  max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -579,25 +786,64 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Annual Renewals Box */
-.renewalBox {
+/* Custom Share Split Box (Point 5) */
+.customSplitBox {
+  background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  padding: 16px;
-  background-color: #f8fafc;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.renewalItem {
+/* Analytics & Charts View (Point 8 & 13) */
+.chartsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .chartsGrid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.chartCard {
   background: white;
-  padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: 14px;
+  padding: 24px;
   border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chartCardHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.chartTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Renewals dedicated view (Point 12) */
+.renewalsHeaderBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
 }
 
 .emptyState {
