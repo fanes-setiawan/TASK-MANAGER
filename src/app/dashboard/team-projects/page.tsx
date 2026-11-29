@@ -29,6 +29,45 @@ import {
   Legend 
 } from "recharts";
 
+// Helper to format currency
+const formatRupiah = (val: number) => `Rp ${Number(val || 0).toLocaleString("id-ID")}`;
+
+// Helper to get renewal schedule based on release date (Poin: tagihan tahun berikutnya di bulan release)
+const getAutoRenewalDetails = (project: ProjectData) => {
+  if (project.annualRenewals && project.annualRenewals.length > 0) {
+    return project.annualRenewals;
+  }
+
+  // Pre-generate upcoming renewal based on release date
+  let nextYear = new Date().getFullYear() + 1;
+  let releaseMonthName = "November";
+
+  if (project.releaseDate) {
+    try {
+      const parts = project.releaseDate.split("-");
+      if (parts.length >= 2) {
+        const year = parseInt(parts[0], 10);
+        const monthNum = parseInt(parts[1], 10) - 1;
+        if (!isNaN(year)) nextYear = year + 1;
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        if (monthNum >= 0 && monthNum < 12) releaseMonthName = monthNames[monthNum];
+      }
+    } catch (e) {
+      // fallback
+    }
+  }
+
+  return [
+    {
+      year: nextYear,
+      amount: 500000, // Nominal otomatis terisi (default)
+      isPaid: false,
+      paidDate: "",
+      notes: `Tagihan perpanjangan tahunan (Jatuh tempo: ${releaseMonthName} ${nextYear})`
+    }
+  ];
+};
+
 export default function TeamProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [projects, setProjects] = useState<ProjectData[]>([]);
@@ -42,6 +81,7 @@ export default function TeamProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [appStatusFilter, setAppStatusFilter] = useState("All");
+  const [serviceCategoryFilter, setServiceCategoryFilter] = useState("All");
   const [withdrawnFilter, setWithdrawnFilter] = useState("All");
 
   // Selection for Payout
@@ -54,6 +94,9 @@ export default function TeamProjectsPage() {
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [activeInvoiceUrl, setActiveInvoiceUrl] = useState<string | null>(null);
 
+  // Proposal Document Dialog Modal (Poin: Tampilkan saja dialog dan ada download, jangan full diarahkan ke halaman lain)
+  const [previewProposalProject, setPreviewProposalProject] = useState<ProjectData | null>(null);
+
   // Toast / Feedback State
   const [toastMessage, setToastMessage] = useState("");
 
@@ -62,11 +105,12 @@ export default function TeamProjectsPage() {
     setTimeout(() => setToastMessage(""), 3000);
   };
 
-  // Edit App Form State (Point 3 & 5)
+  // Edit App Form State
   const [editForm, setEditForm] = useState({
     projectName: "",
     clientName: "",
     phone: "",
+    serviceCategory: "Jasa Rilis Aplikasi",
     uploadDate: "",
     releaseDate: "",
     totalCost: 1000000,
@@ -82,7 +126,7 @@ export default function TeamProjectsPage() {
   // Renewal Form State
   const [renewalForm, setRenewalForm] = useState({
     year: new Date().getFullYear() + 1,
-    amount: 500000,
+    amount: 500000, // Nominal otomatis terisi
     isPaid: false,
     paidDate: "",
     notes: ""
@@ -125,26 +169,22 @@ export default function TeamProjectsPage() {
     return () => unsub();
   }, []);
 
-  // Comprehensive Financial Metrics (Points 5, 6, 12, 13)
+  // Comprehensive Financial Metrics
   const metrics = useMemo(() => {
     let totalApps = projects.length;
     let activeApps = 0;
     
-    // Initial Release Financials
     let initialTotalCost = 0;
     let initialCollected = 0;
     let initialUnpaid = 0;
 
-    // Renewals Financials (Point 12: Uangnya masuk ke pendapatan)
     let renewalTotalCost = 0;
     let renewalCollected = 0;
     let renewalUnpaid = 0;
 
-    // Revenue Shares (Point 5: Custom per project)
     let myShareTotal = 0;
     let partnerShareTotal = 0;
 
-    // Payout Status
     let readyToWithdrawAmount = 0;
     let withdrawnAmount = 0;
 
@@ -164,7 +204,7 @@ export default function TeamProjectsPage() {
       initialCollected += pInitialCollected;
       initialUnpaid += Math.max(0, cost - pInitialCollected);
 
-      // Calculate annual renewals for this project
+      // Annual renewals (uangnya masuk ke pendapatan)
       let pRenewalCollected = 0;
       let pRenewalUnpaid = 0;
       (p.annualRenewals || []).forEach(r => {
@@ -179,7 +219,6 @@ export default function TeamProjectsPage() {
       renewalCollected += pRenewalCollected;
       renewalUnpaid += pRenewalUnpaid;
 
-      // Project Total Collected (Release + Renewals)
       const pTotalCollected = pInitialCollected + pRenewalCollected;
       const myPercent = p.mySharePercentage !== undefined ? Number(p.mySharePercentage) : 60;
       const partnerPercent = 100 - myPercent;
@@ -234,15 +273,16 @@ export default function TeamProjectsPage() {
 
       const matchStatus = statusFilter === "All" || p.paymentStatus === statusFilter;
       const matchAppStatus = appStatusFilter === "All" || (p.appStatus || "active") === appStatusFilter;
+      const matchCategory = serviceCategoryFilter === "All" || (p.serviceCategory || "Jasa Rilis Aplikasi") === serviceCategoryFilter;
       const matchWithdrawn = withdrawnFilter === "All" || 
         (withdrawnFilter === "withdrawn" && p.isWithdrawn) ||
         (withdrawnFilter === "ready" && !p.isWithdrawn);
 
-      return matchSearch && matchStatus && matchAppStatus && matchWithdrawn;
+      return matchSearch && matchStatus && matchAppStatus && matchCategory && matchWithdrawn;
     });
-  }, [projects, searchQuery, statusFilter, appStatusFilter, withdrawnFilter]);
+  }, [projects, searchQuery, statusFilter, appStatusFilter, serviceCategoryFilter, withdrawnFilter]);
 
-  // Copy Phone Helper (Point 9)
+  // Copy Phone Helper
   const handleCopyPhone = (phone: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!phone) return;
@@ -250,7 +290,7 @@ export default function TeamProjectsPage() {
     showToast(`Nomor telepon disalin: ${phone}`);
   };
 
-  // Open Edit Modal (Point 3)
+  // Open Edit Modal
   const handleOpenEdit = (p: ProjectData) => {
     setEditingProject(p);
     const myShare = p.mySharePercentage !== undefined ? p.mySharePercentage : 60;
@@ -258,6 +298,7 @@ export default function TeamProjectsPage() {
       projectName: p.projectName || "",
       clientName: p.clientName || "",
       phone: p.phone || "",
+      serviceCategory: p.serviceCategory || "Jasa Rilis Aplikasi",
       uploadDate: p.uploadDate || "",
       releaseDate: p.releaseDate || "",
       totalCost: Number(p.totalCost) || 0,
@@ -271,7 +312,7 @@ export default function TeamProjectsPage() {
     });
   };
 
-  // Save Edit (Point 3 & 5)
+  // Save Edit
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProject?.id) return;
@@ -287,6 +328,7 @@ export default function TeamProjectsPage() {
         clientName: editForm.clientName.trim(),
         company: editForm.clientName.trim(),
         phone: editForm.phone.trim(),
+        serviceCategory: editForm.serviceCategory,
         uploadDate: editForm.uploadDate,
         releaseDate: editForm.releaseDate,
         totalCost: Number(editForm.totalCost) || 0,
@@ -326,7 +368,7 @@ export default function TeamProjectsPage() {
     try {
       await updateProject(p.id, { appStatus: newStatus });
       setProjects(prev => prev.map(item => item.id === p.id ? { ...item, appStatus: newStatus } : item));
-      showToast(`Status rilis aplikasi diubah ke ${newStatus === "active" ? "Aktif" : "Non-Aktif"}`);
+      showToast(`Status rilis diubah ke ${newStatus === "active" ? "Aktif" : "Non-Aktif"}`);
     } catch (e) {
       console.error("Failed to toggle app status", e);
     }
@@ -378,15 +420,30 @@ export default function TeamProjectsPage() {
     reader.readAsDataURL(file);
   };
 
-  // Manage Annual Renewals (Point 12)
+  // Manage Annual Renewals
   const handleOpenRenewals = (p: ProjectData) => {
     setActiveRenewalProject(p);
+    
+    // Auto calculate renewal year and month based on release date
+    let autoYear = new Date().getFullYear() + 1;
+    let autoMonthName = "November";
+    if (p.releaseDate) {
+      const parts = p.releaseDate.split("-");
+      if (parts.length >= 2) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        if (!isNaN(y)) autoYear = y + 1;
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        if (m >= 0 && m < 12) autoMonthName = monthNames[m];
+      }
+    }
+
     setRenewalForm({
-      year: new Date().getFullYear() + 1,
+      year: autoYear,
       amount: 500000,
       isPaid: false,
       paidDate: "",
-      notes: ""
+      notes: `Perpanjangan tahunan (Jatuh tempo: ${autoMonthName} ${autoYear})`
     });
     setShowRenewalModal(true);
   };
@@ -400,7 +457,7 @@ export default function TeamProjectsPage() {
     const existing = proj.annualRenewals || [];
     const newEntry: AnnualRenewal = {
       year: Number(renewalForm.year),
-      amount: Number(renewalForm.amount) || 0,
+      amount: Number(renewalForm.amount) || 500000,
       isPaid: renewalForm.isPaid,
       paidDate: renewalForm.isPaid ? (renewalForm.paidDate || new Date().toISOString().split("T")[0]) : "",
       notes: renewalForm.notes
@@ -471,7 +528,6 @@ export default function TeamProjectsPage() {
       const dp = Number(p.downPayment) || 0;
       let pCollected = p.paymentStatus === "Lunas" ? cost : (p.paymentStatus === "DP" ? dp : 0);
       
-      // Include paid renewals
       (p.annualRenewals || []).forEach(r => {
         if (r.isPaid) pCollected += Number(r.amount) || 0;
       });
@@ -516,7 +572,7 @@ export default function TeamProjectsPage() {
         projectIds: selectedProjectIds,
         projectNames: selectedProjectsData.map(p => p.projectName),
         totalCollected: payoutSummary.total,
-        mySharePercent: 60, // aggregated reference
+        mySharePercent: 60,
         partnerSharePercent: 40,
         myShareAmount: payoutSummary.myShare,
         partnerShareAmount: payoutSummary.partnerShare,
@@ -544,7 +600,7 @@ export default function TeamProjectsPage() {
     }
   };
 
-  // Chart Data Preparation (Points 8 & 13)
+  // Chart Data Preparation
   const barChartData = useMemo(() => {
     return projects.map(p => {
       const initialPaid = p.paymentStatus === "Lunas" ? (Number(p.totalCost) || 0) : (p.paymentStatus === "DP" ? (Number(p.downPayment) || 0) : 0);
@@ -569,13 +625,6 @@ export default function TeamProjectsPage() {
     ];
   }, [metrics]);
 
-  const sharePieData = useMemo(() => {
-    return [
-      { name: "Hak Saya", value: metrics.myShareTotal, color: "#2563eb" },
-      { name: "Hak Tim/Partner", value: metrics.partnerShareTotal, color: "#64748b" }
-    ];
-  }, [metrics]);
-
   return (
     <div className={styles.container}>
       {/* Toast Notification */}
@@ -587,7 +636,7 @@ export default function TeamProjectsPage() {
           background: "#0f172a",
           color: "white",
           padding: "12px 20px",
-          borderRadius: "10px",
+          borderRadius: "8px",
           boxShadow: "0 10px 15px -3px rgba(0,0,0,0.2)",
           zIndex: 9999,
           display: "flex",
@@ -602,7 +651,7 @@ export default function TeamProjectsPage() {
         </div>
       )}
 
-      {/* Header with Navigation Tabs (Points 1, 8, 11, 12) */}
+      {/* Header with Navigation Tabs */}
       <div className={styles.headerRow}>
         <div className={styles.headerLeft}>
           <h2>
@@ -614,7 +663,7 @@ export default function TeamProjectsPage() {
           <p>Pelacakan rilis aplikasi, bagi hasil pendapatan, invoice proposal, dan perpanjangan tahunan.</p>
         </div>
 
-        {/* Navigation Tabs (Point 8 & 12) */}
+        {/* Navigation Tabs */}
         <div className={styles.headerNavTabs}>
           <button 
             className={`${styles.tabBtn} ${activeTab === "table" ? styles.tabBtnActive : ""}`} 
@@ -671,26 +720,26 @@ export default function TeamProjectsPage() {
               account_balance_wallet
             </span>
           </div>
-          <div className={styles.summaryValue}>Rp {metrics.totalCollected.toLocaleString("id-ID")}</div>
+          <div className={styles.summaryValue}>{formatRupiah(metrics.totalCollected)}</div>
           <div className={styles.summarySubtext}>
-            <span>Dari total tagihan Rp {metrics.totalGrandRevenue.toLocaleString("id-ID")}</span>
+            <span>Dari total tagihan {formatRupiah(metrics.totalGrandRevenue)}</span>
           </div>
         </div>
 
         <div className={styles.summaryCard}>
           <div className={styles.summaryCardTop}>
-            <span className={styles.summaryLabel}>Bagi Hasil (Custom)</span>
+            <span className={styles.summaryLabel}>Bagi Hasil (60% : 40%)</span>
             <span className={`material-symbols-outlined ${styles.summaryIcon}`} style={{ color: "#d97706", background: "#fffbeb" }}>
               pie_chart
             </span>
           </div>
           <div className={styles.shareSplitRow}>
-            <span style={{ color: "#0f172a", fontWeight: 600 }}>Hak Saya:</span>
-            <span style={{ color: "#2563eb", fontWeight: 700 }}>Rp {metrics.myShareTotal.toLocaleString("id-ID")}</span>
+            <span style={{ color: "#0f172a", fontWeight: 600 }}>Hak Saya (60%):</span>
+            <span style={{ color: "#2563eb", fontWeight: 700 }}>{formatRupiah(metrics.myShareTotal)}</span>
           </div>
           <div className={styles.shareSplitRow} style={{ borderTop: "none", paddingTop: "0" }}>
-            <span style={{ color: "#64748b" }}>Hak Tim/Partner:</span>
-            <span style={{ color: "#64748b", fontWeight: 600 }}>Rp {metrics.partnerShareTotal.toLocaleString("id-ID")}</span>
+            <span style={{ color: "#64748b" }}>Hak Tim/Partner (40%):</span>
+            <span style={{ color: "#64748b", fontWeight: 600 }}>{formatRupiah(metrics.partnerShareTotal)}</span>
           </div>
         </div>
 
@@ -702,7 +751,7 @@ export default function TeamProjectsPage() {
             </span>
           </div>
           <div className={styles.summaryValue} style={{ color: metrics.readyToWithdrawAmount > 0 ? "#d97706" : "#16a34a" }}>
-            Rp {metrics.readyToWithdrawAmount.toLocaleString("id-ID")}
+            {formatRupiah(metrics.readyToWithdrawAmount)}
           </div>
           <div className={styles.summarySubtext}>
             <span>Siap Dicairkan (Belum Dibagi)</span>
@@ -710,7 +759,7 @@ export default function TeamProjectsPage() {
         </div>
       </div>
 
-      {/* Payment Progress Bar (Point 6: Ada bar sudah lunas dan belum lunas berapa duit) */}
+      {/* Payment Progress Bar */}
       <div className={styles.paymentProgressBarCard}>
         <div className={styles.paymentProgressHeader}>
           <div className={styles.paymentProgressTitle}>
@@ -720,11 +769,11 @@ export default function TeamProjectsPage() {
           <div className={styles.paymentProgressLegend}>
             <div className={styles.legendItem}>
               <span className={styles.legendDotPaid}></span>
-              <span><strong>Sudah Lunas:</strong> Rp {metrics.totalCollected.toLocaleString("id-ID")} ({metrics.paidPercent}%)</span>
+              <span><strong>Sudah Lunas:</strong> {formatRupiah(metrics.totalCollected)} ({metrics.paidPercent}%)</span>
             </div>
             <div className={styles.legendItem}>
               <span className={styles.legendDotUnpaid}></span>
-              <span><strong>Belum Lunas:</strong> Rp {metrics.totalUnpaid.toLocaleString("id-ID")} ({metrics.unpaidPercent}%)</span>
+              <span><strong>Belum Lunas:</strong> {formatRupiah(metrics.totalUnpaid)} ({metrics.unpaidPercent}%)</span>
             </div>
           </div>
         </div>
@@ -732,12 +781,12 @@ export default function TeamProjectsPage() {
           <div 
             className={styles.progressSegmentPaid} 
             style={{ width: `${metrics.paidPercent}%` }}
-            title={`Sudah Lunas: Rp ${metrics.totalCollected.toLocaleString("id-ID")} (${metrics.paidPercent}%)`}
+            title={`Sudah Lunas: ${formatRupiah(metrics.totalCollected)} (${metrics.paidPercent}%)`}
           ></div>
           <div 
             className={styles.progressSegmentUnpaid} 
             style={{ width: `${metrics.unpaidPercent}%` }}
-            title={`Belum Lunas: Rp ${metrics.totalUnpaid.toLocaleString("id-ID")} (${metrics.unpaidPercent}%)`}
+            title={`Belum Lunas: ${formatRupiah(metrics.totalUnpaid)} (${metrics.unpaidPercent}%)`}
           ></div>
         </div>
       </div>
@@ -745,7 +794,7 @@ export default function TeamProjectsPage() {
       {/* TAB 1: Tabel Aplikasi */}
       {activeTab === "table" && (
         <>
-          {/* Filters & Actions Bar (Point 7) */}
+          {/* Filters & Actions Bar */}
           <div className={styles.filterBar}>
             <div className={styles.filterLeft}>
               <div className={styles.searchBox}>
@@ -761,6 +810,18 @@ export default function TeamProjectsPage() {
                   <button className={styles.clearSearchBtn} onClick={() => setSearchQuery("")}>✕</button>
                 )}
               </div>
+
+              {/* Service Category Filter */}
+              <select 
+                value={serviceCategoryFilter} 
+                onChange={e => setServiceCategoryFilter(e.target.value)}
+                className={styles.filterSelect}
+              >
+                <option value="All">Semua Jenis Layanan</option>
+                <option value="Jasa Rilis Aplikasi">🚀 Jasa Rilis Aplikasi</option>
+                <option value="Update Aplikasi">🔄 Update Aplikasi</option>
+                <option value="Jasa Pembuatan Akun">👤 Jasa Pembuatan Akun</option>
+              </select>
 
               <select 
                 value={statusFilter} 
@@ -811,32 +872,31 @@ export default function TeamProjectsPage() {
             </div>
           </div>
 
-          {/* Table Container with Horizontal Scroll (Point 10: bisa digeser ke kanan agar tidak kepotong) */}
+          {/* Table Container with Horizontal Scroll */}
           <div className={styles.tableScrollWrapper}>
             <table className={styles.sheetTable}>
               <thead>
                 <tr className={styles.superHeaderRow}>
-                  <th style={{ width: "40px" }}>
+                  <th style={{ width: "38px" }}>
                     <input 
                       type="checkbox" 
                       onChange={e => handleSelectAll(e.target.checked)}
                       checked={selectedProjectIds.length > 0 && selectedProjectIds.length === filteredProjects.filter(p => !p.isWithdrawn).length}
                     />
                   </th>
-                  <th style={{ width: "220px" }} className={styles.leftAlign}>NAMA APLIKASI</th>
+                  <th style={{ width: "230px" }} className={styles.leftAlign}>NAMA APLIKASI</th>
                   <th colSpan={2}>CLIENT</th>
                   <th colSpan={2}>TANGGAL</th>
                   <th colSpan={3}>TAGIHAN</th>
                   <th style={{ width: "130px" }}>KETERANGAN</th>
-                  <th style={{ width: "130px" }}>PROPOSAL / FILE</th>
-                  <th style={{ width: "110px" }}>BAGI HASIL</th>
+                  <th style={{ width: "120px" }}>PROPOSAL / FILE</th>
                   <th style={{ width: "110px" }}>TAHUNAN</th>
                   <th style={{ width: "100px" }}>PENCAIRAN</th>
                   <th style={{ width: "90px" }}>AKSI</th>
                 </tr>
                 <tr className={styles.subHeaderRow}>
                   <th></th>
-                  <th className={styles.leftAlign}>Aplikasi & Status</th>
+                  <th className={styles.leftAlign}>Aplikasi & Layanan</th>
                   <th>Nama</th>
                   <th>Nomor Kontak</th>
                   <th>Upload</th>
@@ -846,7 +906,6 @@ export default function TeamProjectsPage() {
                   <th>Kekurangan</th>
                   <th>Status Bayar</th>
                   <th>Dokumen</th>
-                  <th>Persentase</th>
                   <th>Perpanjangan</th>
                   <th>Bagi Hasil</th>
                   <th>Kelola</th>
@@ -855,13 +914,13 @@ export default function TeamProjectsPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={15} style={{ textAlign: "center", padding: "40px" }}>
+                    <td colSpan={14} style={{ textAlign: "center", padding: "40px" }}>
                       Memuat data project tim...
                     </td>
                   </tr>
                 ) : filteredProjects.length === 0 ? (
                   <tr>
-                    <td colSpan={15} className={styles.emptyState}>
+                    <td colSpan={14} className={styles.emptyState}>
                       <span className={`material-symbols-outlined ${styles.emptyStateIcon}`}>apps</span>
                       <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>Belum ada aplikasi tim ditemukan.</p>
                       <p style={{ margin: "0 0 16px 0", fontSize: "13px", color: "#64748b" }}>
@@ -879,7 +938,7 @@ export default function TeamProjectsPage() {
                     const remaining = Math.max(0, cost - dp);
                     const isSelected = p.id ? selectedProjectIds.includes(p.id) : false;
                     const renewalsCount = (p.annualRenewals || []).length;
-                    const mySharePct = p.mySharePercentage !== undefined ? p.mySharePercentage : 60;
+                    const category = p.serviceCategory || "Jasa Rilis Aplikasi";
 
                     return (
                       <tr key={p.id} style={{ backgroundColor: isSelected ? "#eff6ff" : undefined }}>
@@ -893,17 +952,29 @@ export default function TeamProjectsPage() {
                           />
                         </td>
 
-                        {/* Nama Aplikasi */}
+                        {/* Nama Aplikasi & Layanan */}
                         <td className={styles.leftAlign}>
                           <div className={styles.appNameCol}>
                             <span className={styles.appNameText}>{p.projectName}</span>
-                            <div 
-                              className={p.appStatus === "inactive" ? styles.statusInactivePill : styles.statusActivePill}
-                              onClick={() => handleToggleAppStatus(p)}
-                              title="Klik untuk ubah status Aktif / Non-Aktif"
-                            >
-                              <span style={{ fontSize: "10px" }}>●</span>
-                              {p.appStatus === "inactive" ? "Non-Aktif" : "Aktif"}
+                            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                              <div 
+                                className={p.appStatus === "inactive" ? styles.statusInactivePill : styles.statusActivePill}
+                                onClick={() => handleToggleAppStatus(p)}
+                                title="Klik untuk ubah status Aktif / Non-Aktif"
+                              >
+                                <span style={{ fontSize: "10px" }}>●</span>
+                                {p.appStatus === "inactive" ? "Non-Aktif" : "Aktif"}
+                              </div>
+
+                              {/* Service Category Badge */}
+                              <span className={
+                                category === "Update Aplikasi" ? styles.categoryBadgeUpdate :
+                                category === "Jasa Pembuatan Akun" ? styles.categoryBadgeAkun :
+                                styles.categoryBadgeRilis
+                              }>
+                                {category === "Update Aplikasi" ? "🔄 Update" :
+                                 category === "Jasa Pembuatan Akun" ? "👤 Akun" : "🚀 Rilis"}
+                              </span>
                             </div>
                           </div>
                         </td>
@@ -913,7 +984,7 @@ export default function TeamProjectsPage() {
                           <span style={{ fontWeight: 600, color: "#1e293b" }}>{p.clientName || "-"}</span>
                         </td>
 
-                        {/* Client Nomor + Copy Icon (Point 9) */}
+                        {/* Client Nomor + Copy Icon */}
                         <td>
                           {p.phone ? (
                             <div className={styles.phoneWrapper}>
@@ -941,31 +1012,31 @@ export default function TeamProjectsPage() {
                         </td>
 
                         {/* Tanggal Upload */}
-                        <td style={{ textAlign: "center", fontSize: "12px" }}>
+                        <td style={{ textAlign: "center", fontSize: "12px", color: "#475569" }}>
                           {p.uploadDate || "-"}
                         </td>
 
                         {/* Tanggal Release */}
-                        <td style={{ textAlign: "center", fontSize: "12px" }}>
+                        <td style={{ textAlign: "center", fontSize: "12px", color: "#475569" }}>
                           {p.releaseDate || "-"}
                         </td>
 
                         {/* Total Biaya */}
                         <td style={{ fontWeight: 700, textAlign: "right" }}>
-                          Rp {cost.toLocaleString("id-ID")}
+                          {formatRupiah(cost)}
                         </td>
 
                         {/* DP */}
                         <td style={{ textAlign: "right", color: dp > 0 ? "#059669" : "#64748b", fontWeight: 600 }}>
-                          Rp {dp.toLocaleString("id-ID")}
+                          {formatRupiah(dp)}
                         </td>
 
                         {/* Kekurangan */}
                         <td style={{ textAlign: "right", color: remaining > 0 ? "#dc2626" : "#64748b", fontWeight: 600 }}>
-                          Rp {remaining.toLocaleString("id-ID")}
+                          {formatRupiah(remaining)}
                         </td>
 
-                        {/* Status Bayar (Dropdown Badge) */}
+                        {/* Status Bayar */}
                         <td style={{ textAlign: "center" }}>
                           <select 
                             value={p.paymentStatus || "Belum Bayar"}
@@ -984,34 +1055,21 @@ export default function TeamProjectsPage() {
                           </select>
                         </td>
 
-                        {/* Proposal / File / Download (Point 4 & 11) */}
+                        {/* Proposal / File (Poin: Tampilkan dialog pratinjau & download) */}
                         <td>
                           <div className={styles.docActionsCol}>
-                            {/* View Proposal */}
-                            <Link 
-                              href={`/dashboard/proposal-preview?projectId=${p.id}`} 
-                              target="_blank"
+                            {/* Tombol Lihat Proposal (Buka Dialog Modal di halaman yang sama) */}
+                            <button 
                               className={styles.btnActionIcon} 
-                              title="Lihat Proposal Online"
+                              onClick={() => setPreviewProposalProject(p)}
+                              title="Lihat Pratinjau Proposal (Modal Dialog)"
                             >
                               <span className="material-symbols-outlined" style={{ fontSize: "18px", color: "#2563eb" }}>
-                                description
+                                visibility
                               </span>
-                            </Link>
+                            </button>
 
-                            {/* Download PDF via proposal preview */}
-                            <Link 
-                              href={`/dashboard/proposal-preview?projectId=${p.id}&autoPrint=true`} 
-                              target="_blank"
-                              className={styles.btnActionIcon} 
-                              title="Download PDF Proposal"
-                            >
-                              <span className="material-symbols-outlined" style={{ fontSize: "18px", color: "#059669" }}>
-                                download
-                              </span>
-                            </Link>
-
-                            {/* Bukti Invoice Uploaded */}
+                            {/* Tombol Bukti Invoice */}
                             {p.invoiceUrl ? (
                               <button 
                                 className={styles.btnActionIcon} 
@@ -1034,13 +1092,6 @@ export default function TeamProjectsPage() {
                               </label>
                             )}
                           </div>
-                        </td>
-
-                        {/* Bagi Hasil Percentage (Point 5) */}
-                        <td style={{ textAlign: "center" }}>
-                          <span style={{ background: "#eff6ff", color: "#1d4ed8", padding: "3px 8px", borderRadius: "6px", fontWeight: 700, fontSize: "11px" }}>
-                            {mySharePct}% : {100 - mySharePct}%
-                          </span>
                         </td>
 
                         {/* Perpanjangan Tahunan */}
@@ -1071,13 +1122,13 @@ export default function TeamProjectsPage() {
                           )}
                         </td>
 
-                        {/* Aksi (Point 3 & 11) */}
+                        {/* Aksi */}
                         <td>
                           <div className={styles.actionBtnGroup}>
                             <button 
                               className={styles.iconBtn} 
                               onClick={() => handleOpenEdit(p)}
-                              title="Edit Aplikasi & Bagi Hasil"
+                              title="Edit Aplikasi"
                             >
                               <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>edit</span>
                             </button>
@@ -1100,25 +1151,25 @@ export default function TeamProjectsPage() {
         </>
       )}
 
-      {/* TAB 2: Tagihan Perpanjangan Tahunan (Point 12: Semua aplikasi perpanjangan di menu tersendiri) */}
+      {/* TAB 2: Tagihan Perpanjangan Tahunan (Poin: Menu tersendiri, nominal otomatis, bulan release) */}
       {activeTab === "renewals" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           {/* Renewals Header Bar */}
           <div className={styles.renewalsHeaderBar}>
             <div>
-              <h3 style={{ margin: "0 0 4px 0", fontSize: "18px", color: "#0f172a" }}>
+              <h3 style={{ margin: "0 0 4px 0", fontSize: "17px", color: "#0f172a", fontWeight: 700 }}>
                 Tagihan Perpanjangan Tahunan Aplikasi
               </h3>
               <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                Semua uang tagihan perpanjangan yang telah berstatus <strong>Lunas</strong> otomatis diakumulasikan ke pendapatan total dan bagi hasil.
+                Tagihan otomatis jatuh tempo di bulan yang sama dengan tanggal rilis tahun berikutnya. Pendapatan lunas otomatis diakumulasikan ke omset total.
               </p>
             </div>
             <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
               <span style={{ fontSize: "13px", fontWeight: 700, color: "#16a34a", background: "#dcfce7", padding: "6px 14px", borderRadius: "8px" }}>
-                Terkumpul: Rp {metrics.renewalCollected.toLocaleString("id-ID")}
+                Terkumpul: {formatRupiah(metrics.renewalCollected)}
               </span>
               <span style={{ fontSize: "13px", fontWeight: 700, color: "#ea580c", background: "#ffedd5", padding: "6px 14px", borderRadius: "8px" }}>
-                Belum Bayar: Rp {metrics.renewalUnpaid.toLocaleString("id-ID")}
+                Belum Bayar: {formatRupiah(metrics.renewalUnpaid)}
               </span>
             </div>
           </div>
@@ -1128,71 +1179,86 @@ export default function TeamProjectsPage() {
             <table className={styles.sheetTable}>
               <thead>
                 <tr className={styles.subHeaderRow}>
-                  <th className={styles.leftAlign} style={{ width: "220px" }}>Nama Aplikasi</th>
+                  <th className={styles.leftAlign} style={{ width: "230px" }}>Nama Aplikasi</th>
                   <th className={styles.leftAlign} style={{ width: "160px" }}>Client</th>
-                  <th style={{ width: "110px" }}>Tahun Tagihan</th>
+                  <th style={{ width: "130px" }}>Tgl Release Asal</th>
+                  <th style={{ width: "120px" }}>Tahun Tagihan</th>
                   <th style={{ width: "150px" }}>Nominal Tagihan</th>
                   <th style={{ width: "150px" }}>Status Pembayaran</th>
                   <th style={{ width: "140px" }}>Tanggal Bayar</th>
-                  <th className={styles.leftAlign}>Catatan Perpanjangan</th>
+                  <th className={styles.leftAlign}>Jadwal / Catatan</th>
                   <th style={{ width: "100px" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {projects.flatMap(p => (p.annualRenewals || []).map((r, rIdx) => ({ project: p, renewal: r, index: rIdx }))).length === 0 ? (
+                {projects.flatMap(p => {
+                  const items = getAutoRenewalDetails(p);
+                  return items.map((r, rIdx) => ({ project: p, renewal: r, index: rIdx, isSaved: !!(p.annualRenewals && p.annualRenewals.length > 0) }));
+                }).length === 0 ? (
                   <tr>
-                    <td colSpan={8} className={styles.emptyState}>
+                    <td colSpan={9} className={styles.emptyState}>
                       <span className={`material-symbols-outlined ${styles.emptyStateIcon}`}>event_busy</span>
                       <p style={{ margin: "0 0 8px 0", fontWeight: 600 }}>Belum ada catatan tagihan perpanjangan tahunan.</p>
-                      <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                        Buka tab <strong>Tabel Aplikasi</strong> dan klik tombol <strong>Tahunan (0)</strong> pada aplikasi yang ingin ditambahkan jadwal perpanjangannya.
-                      </p>
                     </td>
                   </tr>
                 ) : (
-                  projects.flatMap(p => 
-                    (p.annualRenewals || []).map((r, rIdx) => (
-                      <tr key={`${p.id}-${rIdx}`}>
-                        <td className={styles.leftAlign}>
-                          <span style={{ fontWeight: 700, color: "#0f172a" }}>{p.projectName}</span>
-                        </td>
-                        <td className={styles.leftAlign}>
-                          <span>{p.clientName || "-"}</span>
-                        </td>
-                        <td style={{ textAlign: "center", fontWeight: 700, fontSize: "14px" }}>
-                          Tahun {r.year}
-                        </td>
-                        <td style={{ textAlign: "right", fontWeight: 700, color: "#2563eb" }}>
-                          Rp {(r.amount || 0).toLocaleString("id-ID")}
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <button 
-                            onClick={() => handleToggleRenewalPaid(p, rIdx)}
-                            className={r.isPaid ? styles.badgeLunas : styles.badgeBelumBayar}
-                            title="Klik untuk ubah status lunas/belum lunas"
-                            style={{ cursor: "pointer" }}
-                          >
-                            {r.isPaid ? "✓ LUNAS" : "BELUM BAYAR"}
-                          </button>
-                        </td>
-                        <td style={{ textAlign: "center", fontSize: "12px" }}>
-                          {r.paidDate || "-"}
-                        </td>
-                        <td className={styles.leftAlign} style={{ fontSize: "12px", color: "#64748b" }}>
-                          {r.notes || "-"}
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <button 
-                            className={`${styles.iconBtn} ${styles.iconBtnDelete}`}
-                            onClick={() => handleDeleteRenewal(p, rIdx)}
-                            title="Hapus tahun tagihan ini"
-                          >
-                            <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>delete</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )
+                  projects.flatMap(p => {
+                    const items = getAutoRenewalDetails(p);
+                    return items.map((r, rIdx) => {
+                      const isSaved = !!(p.annualRenewals && p.annualRenewals.length > 0);
+                      return (
+                        <tr key={`${p.id}-${rIdx}`}>
+                          <td className={styles.leftAlign}>
+                            <span style={{ fontWeight: 700, color: "#0f172a" }}>{p.projectName}</span>
+                          </td>
+                          <td className={styles.leftAlign}>
+                            <span>{p.clientName || "-"}</span>
+                          </td>
+                          <td style={{ textAlign: "center", fontSize: "12px", color: "#64748b" }}>
+                            {p.releaseDate || "-"}
+                          </td>
+                          <td style={{ textAlign: "center", fontWeight: 700, fontSize: "14px" }}>
+                            Tahun {r.year}
+                          </td>
+                          <td style={{ textAlign: "right", fontWeight: 700, color: "#2563eb" }}>
+                            {formatRupiah(r.amount)}
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <button 
+                              onClick={async () => {
+                                if (!isSaved) {
+                                  // Save default schedule first, then toggle
+                                  await handleAddRenewal(p.id);
+                                } else {
+                                  handleToggleRenewalPaid(p, rIdx);
+                                }
+                              }}
+                              className={r.isPaid ? styles.badgeLunas : styles.badgeBelumBayar}
+                              title="Klik untuk ubah status lunas/belum lunas"
+                              style={{ cursor: "pointer" }}
+                            >
+                              {r.isPaid ? "✓ LUNAS" : "BELUM BAYAR"}
+                            </button>
+                          </td>
+                          <td style={{ textAlign: "center", fontSize: "12px", color: "#64748b" }}>
+                            {r.paidDate || "-"}
+                          </td>
+                          <td className={styles.leftAlign} style={{ fontSize: "12px", color: "#475569" }}>
+                            {r.notes || "-"}
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <button 
+                              className={`${styles.iconBtn} ${styles.iconBtnDelete}`}
+                              onClick={() => handleDeleteRenewal(p, rIdx)}
+                              title="Hapus tahun tagihan ini"
+                            >
+                              <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>delete</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    });
+                  })
                 )}
               </tbody>
             </table>
@@ -1200,7 +1266,7 @@ export default function TeamProjectsPage() {
         </div>
       )}
 
-      {/* TAB 3: Grafik & Analitik Pendapatan (Points 8 & 13) */}
+      {/* TAB 3: Grafik & Analitik Pendapatan */}
       {activeTab === "analytics" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
           {/* Revenue Breakdown Cards */}
@@ -1208,7 +1274,7 @@ export default function TeamProjectsPage() {
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Total Omset Keseluruhan</span>
               <div className={styles.summaryValue} style={{ color: "#2563eb" }}>
-                Rp {metrics.totalGrandRevenue.toLocaleString("id-ID")}
+                {formatRupiah(metrics.totalGrandRevenue)}
               </div>
               <span className={styles.summarySubtext}>Rilis Awal + Perpanjangan Tahunan</span>
             </div>
@@ -1216,7 +1282,7 @@ export default function TeamProjectsPage() {
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Pendapatan Rilis Awal</span>
               <div className={styles.summaryValue} style={{ color: "#059669" }}>
-                Rp {metrics.initialCollected.toLocaleString("id-ID")}
+                {formatRupiah(metrics.initialCollected)}
               </div>
               <span className={styles.summarySubtext}>Terkumpul dari biaya pembuatan & rilis</span>
             </div>
@@ -1224,7 +1290,7 @@ export default function TeamProjectsPage() {
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Pendapatan Perpanjangan</span>
               <div className={styles.summaryValue} style={{ color: "#7c3aed" }}>
-                Rp {metrics.renewalCollected.toLocaleString("id-ID")}
+                {formatRupiah(metrics.renewalCollected)}
               </div>
               <span className={styles.summarySubtext}>Terkumpul dari tagihan tahunan</span>
             </div>
@@ -1248,7 +1314,7 @@ export default function TeamProjectsPage() {
                     <BarChart data={barChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                       <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
                       <YAxis stroke="#94a3b8" fontSize={12} tickFormatter={(val) => `Rp ${val / 1000}k`} />
-                      <Tooltip formatter={(value: any) => `Rp ${Number(value).toLocaleString("id-ID")}`} />
+                      <Tooltip formatter={(value: any) => formatRupiah(Number(value))} />
                       <Legend />
                       <Bar dataKey="Rilis Awal" fill="#2563eb" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="Perpanjangan" fill="#7c3aed" radius={[4, 4, 0, 0]} />
@@ -1283,7 +1349,7 @@ export default function TeamProjectsPage() {
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: any) => `Rp ${Number(value).toLocaleString("id-ID")}`} />
+                    <Tooltip formatter={(value: any) => formatRupiah(Number(value))} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div style={{ display: "flex", gap: "16px", fontSize: "12px", marginTop: "10px" }}>
@@ -1299,7 +1365,7 @@ export default function TeamProjectsPage() {
       {/* TAB 4: Riwayat Pencairan */}
       {activeTab === "payouts" && (
         <div className={styles.tableScrollWrapper} style={{ padding: "20px" }}>
-          <h3 style={{ margin: "0 0 16px 0", fontSize: "18px", color: "#0f172a" }}>
+          <h3 style={{ margin: "0 0 16px 0", fontSize: "17px", color: "#0f172a", fontWeight: 700 }}>
             Riwayat Bagi Hasil & Pencairan Dana
           </h3>
           {payouts.length === 0 ? (
@@ -1314,8 +1380,8 @@ export default function TeamProjectsPage() {
                   <th style={{ width: "120px" }}>Tanggal</th>
                   <th className={styles.leftAlign}>Aplikasi yang Dicairkan</th>
                   <th>Total Terkumpul</th>
-                  <th>Hak Saya</th>
-                  <th>Hak Tim/Partner</th>
+                  <th>Hak Saya (60%)</th>
+                  <th>Hak Tim/Partner (40%)</th>
                   <th>Catatan</th>
                   <th>Aksi</th>
                 </tr>
@@ -1334,13 +1400,13 @@ export default function TeamProjectsPage() {
                       </div>
                     </td>
                     <td style={{ textAlign: "right", fontWeight: 600 }}>
-                      Rp {(pay.totalCollected || 0).toLocaleString("id-ID")}
+                      {formatRupiah(pay.totalCollected || 0)}
                     </td>
                     <td style={{ textAlign: "right", color: "#2563eb", fontWeight: 700 }}>
-                      Rp {(pay.myShareAmount || 0).toLocaleString("id-ID")}
+                      {formatRupiah(pay.myShareAmount || 0)}
                     </td>
                     <td style={{ textAlign: "right", color: "#64748b" }}>
-                      Rp {(pay.partnerShareAmount || 0).toLocaleString("id-ID")}
+                      {formatRupiah(pay.partnerShareAmount || 0)}
                     </td>
                     <td>{pay.notes || "-"}</td>
                     <td style={{ textAlign: "center" }}>
@@ -1360,7 +1426,79 @@ export default function TeamProjectsPage() {
         </div>
       )}
 
-      {/* Modal: Edit Aplikasi & Custom Bagi Hasil (Points 3 & 5) */}
+      {/* MODAL 1: Dialog Pratinjau Proposal & Download (Poin: Tampilkan saja dialog dan ada download, jangan full diarahkan ke halaman lain) */}
+      {previewProposalProject && (
+        <div className={styles.modalOverlay} onClick={() => setPreviewProposalProject(null)}>
+          <div 
+            className={styles.modalContent} 
+            style={{ maxWidth: "960px", width: "95vw", height: "92vh", borderRadius: "14px" }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className={styles.modalHeader}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <span className="material-symbols-outlined" style={{ color: "#2563eb", fontSize: "24px" }}>
+                  description
+                </span>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>
+                    Pratinjau Proposal: {previewProposalProject.projectName}
+                  </h3>
+                  <span style={{ fontSize: "12px", color: "#64748b" }}>
+                    Klien: {previewProposalProject.clientName || "-"}
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                {/* Download / Cetak PDF Button */}
+                <button
+                  className={styles.btnEmerald}
+                  onClick={() => {
+                    const iframe = document.getElementById("proposalIframe") as HTMLIFrameElement;
+                    if (iframe && iframe.contentWindow) {
+                      iframe.contentWindow.print();
+                    } else {
+                      window.open(`/dashboard/proposal-preview?projectId=${previewProposalProject.id}&autoPrint=true`, "_blank");
+                    }
+                  }}
+                  title="Cetak atau Simpan sebagai PDF"
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>download</span>
+                  Download PDF
+                </button>
+
+                <button 
+                  className={styles.closeBtn} 
+                  onClick={() => setPreviewProposalProject(null)}
+                  title="Tutup Pratinjau"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div style={{ flex: 1, padding: "0", background: "#f8fafc", position: "relative", overflow: "hidden" }}>
+              <iframe 
+                id="proposalIframe"
+                src={`/dashboard/proposal-preview?projectId=${previewProposalProject.id}&embedded=true`}
+                style={{ width: "100%", height: "100%", border: "none" }}
+                title={`Proposal ${previewProposalProject.projectName}`}
+              />
+            </div>
+
+            <div className={styles.modalFooter} style={{ padding: "12px 20px" }}>
+              <span style={{ fontSize: "12px", color: "#64748b", marginRight: "auto" }}>
+                💡 Klik <strong>Download PDF</strong> untuk menyimpan dokumen ke komputer.
+              </span>
+              <button className={styles.btnSecondary} onClick={() => setPreviewProposalProject(null)}>
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Edit Aplikasi & Layanan */}
       {editingProject && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
@@ -1379,6 +1517,32 @@ export default function TeamProjectsPage() {
                     onChange={e => setEditForm({ ...editForm, projectName: e.target.value })}
                     required
                   />
+                </div>
+
+                <div className={styles.formGrid2}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>Jenis Layanan / Jasa</label>
+                    <select
+                      className={styles.formInput}
+                      value={editForm.serviceCategory}
+                      onChange={e => setEditForm({ ...editForm, serviceCategory: e.target.value })}
+                    >
+                      <option value="Jasa Rilis Aplikasi">🚀 Jasa Rilis Aplikasi (Play Store / App Store)</option>
+                      <option value="Update Aplikasi">🔄 Update Aplikasi (Versi & Perbaikan)</option>
+                      <option value="Jasa Pembuatan Akun">👤 Jasa Pembuatan Akun (Console / Dev)</option>
+                    </select>
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>Status Rilis Aplikasi</label>
+                    <select 
+                      className={styles.formInput}
+                      value={editForm.appStatus}
+                      onChange={e => setEditForm({ ...editForm, appStatus: e.target.value as any })}
+                    >
+                      <option value="active">Aktif (Live di Store)</option>
+                      <option value="inactive">Non-Aktif</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div className={styles.formGrid2}>
@@ -1444,74 +1608,18 @@ export default function TeamProjectsPage() {
                   </div>
                 </div>
 
-                <div className={styles.formGrid2}>
-                  <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Status Pembayaran</label>
-                    <select 
-                      className={styles.formInput}
-                      value={editForm.paymentStatus}
-                      onChange={e => setEditForm({ ...editForm, paymentStatus: e.target.value as any })}
-                    >
-                      <option value="Lunas">LUNAS</option>
-                      <option value="DP">DP</option>
-                      <option value="Belum Bayar">BELUM BAYAR</option>
-                      <option value="Batal">BATAL</option>
-                    </select>
-                  </div>
-                  <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Status Rilis Aplikasi</label>
-                    <select 
-                      className={styles.formInput}
-                      value={editForm.appStatus}
-                      onChange={e => setEditForm({ ...editForm, appStatus: e.target.value as any })}
-                    >
-                      <option value="active">Aktif (Live di Store)</option>
-                      <option value="inactive">Non-Aktif</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Custom Bagi Hasil Split (Point 5: Bagi hasil bisa custom) */}
-                <div className={styles.customSplitBox}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>
-                      Kustomisasi Pembagian Hasil (Revenue Share)
-                    </span>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#2563eb", background: "#eff6ff", padding: "2px 8px", borderRadius: "6px" }}>
-                      {editForm.mySharePercentage}% : {100 - editForm.mySharePercentage}%
-                    </span>
-                  </div>
-
-                  <div className={styles.formGrid2}>
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Hak Saya (%)</label>
-                      <input 
-                        type="number" 
-                        min="0" 
-                        max="100"
-                        className={styles.formInput} 
-                        value={editForm.mySharePercentage}
-                        onChange={e => {
-                          const val = Math.min(100, Math.max(0, Number(e.target.value)));
-                          setEditForm({ 
-                            ...editForm, 
-                            mySharePercentage: val,
-                            partnerSharePercentage: 100 - val
-                          });
-                        }}
-                      />
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Hak Tim/Partner (%)</label>
-                      <input 
-                        type="number" 
-                        disabled
-                        className={styles.formInput} 
-                        value={100 - editForm.mySharePercentage}
-                        style={{ background: "#f1f5f9" }}
-                      />
-                    </div>
-                  </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Status Pembayaran</label>
+                  <select 
+                    className={styles.formInput}
+                    value={editForm.paymentStatus}
+                    onChange={e => setEditForm({ ...editForm, paymentStatus: e.target.value as any })}
+                  >
+                    <option value="Lunas">LUNAS</option>
+                    <option value="DP">DP</option>
+                    <option value="Belum Bayar">BELUM BAYAR</option>
+                    <option value="Batal">BATAL</option>
+                  </select>
                 </div>
 
                 <div className={styles.formGroup}>
@@ -1541,7 +1649,7 @@ export default function TeamProjectsPage() {
         </div>
       )}
 
-      {/* Modal: Tagihan Perpanjangan Tahunan per Aplikasi */}
+      {/* MODAL 3: Tagihan Perpanjangan Tahunan per Aplikasi */}
       {showRenewalModal && activeRenewalProject && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
@@ -1551,7 +1659,7 @@ export default function TeamProjectsPage() {
             </div>
             <div className={styles.modalBody}>
               <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                Kelola jadwal tagihan tahunan untuk aplikasi ini. Status lunas akan langsung otomatis tercatat ke total pendapatan.
+                Tagihan tahunan otomatis terisi nominal standarnya dan jatuh tempo pada bulan yang sama dengan rilis tahun sebelumnya.
               </p>
 
               {/* Form Tambah Tahun Baru */}
@@ -1559,7 +1667,7 @@ export default function TeamProjectsPage() {
                 <h4 style={{ margin: 0, fontSize: "14px", fontWeight: 700 }}>+ Tambah Tahun Tagihan</h4>
                 <div className={styles.formGrid2}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Tahun (misal: 2026, 2027, 2028)</label>
+                    <label className={styles.formLabel}>Tahun (misal: 2027, 2028)</label>
                     <input 
                       type="number" 
                       className={styles.formInput}
@@ -1578,7 +1686,7 @@ export default function TeamProjectsPage() {
                   </div>
                 </div>
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Catatan (Opsional)</label>
+                  <label className={styles.formLabel}>Jadwal / Catatan</label>
                   <input 
                     type="text" 
                     className={styles.formInput}
@@ -1596,14 +1704,14 @@ export default function TeamProjectsPage() {
               <h4 style={{ margin: "8px 0 0 0", fontSize: "14px", fontWeight: 700 }}>Daftar Perpanjangan Tercatat:</h4>
               {(!activeRenewalProject.annualRenewals || activeRenewalProject.annualRenewals.length === 0) ? (
                 <div style={{ textAlign: "center", padding: "20px", color: "#94a3b8", fontSize: "13px" }}>
-                  Belum ada catatan tahunan. Tambahkan tahun di atas.
+                  Belum ada perpanjangan tersimpan. Tagihan awal otomatis terisi di atas.
                 </div>
               ) : (
                 activeRenewalProject.annualRenewals.map((item, idx) => (
                   <div key={idx} style={{ background: "white", padding: "12px 14px", borderRadius: "8px", border: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: "15px", color: "#0f172a" }}>Tahun {item.year}</div>
-                      <div style={{ color: "#2563eb", fontWeight: 700 }}>Rp {item.amount.toLocaleString("id-ID")}</div>
+                      <div style={{ color: "#2563eb", fontWeight: 700 }}>{formatRupiah(item.amount)}</div>
                       {item.notes && <div style={{ fontSize: "12px", color: "#64748b" }}>{item.notes}</div>}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -1634,12 +1742,12 @@ export default function TeamProjectsPage() {
         </div>
       )}
 
-      {/* Modal: Konfirmasi Pencairan & Bagi Hasil */}
+      {/* MODAL 4: Konfirmasi Pencairan & Bagi Hasil */}
       {showPayoutModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <h3>💰 Pencairan & Bagi Hasil Dana</h3>
+              <h3>💰 Pencairan & Bagi Hasil Dana (60% : 40%)</h3>
               <button className={styles.closeBtn} onClick={() => setShowPayoutModal(false)}>✕</button>
             </div>
             <div className={styles.modalBody}>
@@ -1657,15 +1765,15 @@ export default function TeamProjectsPage() {
                 </div>
                 <div className={styles.shareSplitRow}>
                   <span>Total Dana Dicairkan:</span>
-                  <span style={{ fontWeight: 700, fontSize: "16px" }}>Rp {payoutSummary.total.toLocaleString("id-ID")}</span>
+                  <span style={{ fontWeight: 700, fontSize: "16px" }}>{formatRupiah(payoutSummary.total)}</span>
                 </div>
                 <div className={styles.shareSplitRow}>
-                  <span style={{ color: "#2563eb", fontWeight: 600 }}>Hak Saya:</span>
-                  <span style={{ color: "#2563eb", fontWeight: 700, fontSize: "16px" }}>Rp {payoutSummary.myShare.toLocaleString("id-ID")}</span>
+                  <span style={{ color: "#2563eb", fontWeight: 600 }}>Hak Saya (60%):</span>
+                  <span style={{ color: "#2563eb", fontWeight: 700, fontSize: "16px" }}>{formatRupiah(payoutSummary.myShare)}</span>
                 </div>
                 <div className={styles.shareSplitRow} style={{ borderTop: "none" }}>
-                  <span style={{ color: "#64748b" }}>Hak Tim/Partner:</span>
-                  <span style={{ color: "#64748b", fontWeight: 600, fontSize: "15px" }}>Rp {payoutSummary.partnerShare.toLocaleString("id-ID")}</span>
+                  <span style={{ color: "#64748b" }}>Hak Tim/Partner (40%):</span>
+                  <span style={{ color: "#64748b", fontWeight: 600, fontSize: "15px" }}>{formatRupiah(payoutSummary.partnerShare)}</span>
                 </div>
               </div>
 
@@ -1702,7 +1810,7 @@ export default function TeamProjectsPage() {
         </div>
       )}
 
-      {/* Modal: Preview Invoice */}
+      {/* MODAL 5: Preview Invoice Attachment */}
       {activeInvoiceUrl && (
         <div className={styles.modalOverlay} onClick={() => setActiveInvoiceUrl(null)}>
           <div className={styles.modalContent} style={{ maxWidth: "800px" }} onClick={e => e.stopPropagation()}>

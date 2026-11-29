@@ -11,6 +11,7 @@ function ProposalPreviewContent() {
   const searchParams = useSearchParams();
   const projectId = searchParams.get("projectId");
   const autoPrint = searchParams.get("autoPrint");
+  const isEmbedded = searchParams.get("embedded") === "true";
   const [projectData, setProjectData] = useState<ProjectData | null>(null);
   const [documentViews, setDocumentViews] = useState<DocumentView[]>([]);
   const [showViewsModal, setShowViewsModal] = useState(false);
@@ -660,18 +661,19 @@ function ProposalPreviewContent() {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} style={isEmbedded ? { height: 'auto', minHeight: '100vh', overflow: 'visible', background: '#f8fafc' } : undefined}>
       {/* Top Toolbar */}
-      <header className={styles.topToolbar}>
-        <div className={styles.toolbarLeft}>
-          <button className={styles.mobileSidebarToggle} onClick={() => setShowMobileSidebar(!showMobileSidebar)}>
-            <span className="material-symbols-outlined">menu</span>
-          </button>
-          <span className={`material-symbols-outlined ${styles.docIcon}`}>description</span>
-          <div className={styles.docTitleBox}>
-            <span className={styles.docTitle}>{projectData ? `${projectData.projectName.replace(/\s+/g, '_')}.pdf` : 'Loading...'}</span>
-            <span className={styles.docSubtitle}>{projectData ? '' : 'Draft'}</span>          </div>
-        </div>
+      {!isEmbedded && (
+        <header className={styles.topToolbar}>
+          <div className={styles.toolbarLeft}>
+            <button className={styles.mobileSidebarToggle} onClick={() => setShowMobileSidebar(!showMobileSidebar)}>
+              <span className="material-symbols-outlined">menu</span>
+            </button>
+            <span className={`material-symbols-outlined ${styles.docIcon}`}>description</span>
+            <div className={styles.docTitleBox}>
+              <span className={styles.docTitle}>{projectData ? `${projectData.projectName.replace(/\s+/g, '_')}.pdf` : 'Loading...'}</span>
+              <span className={styles.docSubtitle}>{projectData ? '' : 'Draft'}</span>          </div>
+          </div>
 
         <div className={styles.toolbarCenter}>
           {documentViews.length > 0 && (
@@ -854,9 +856,11 @@ function ProposalPreviewContent() {
           </button>
         </div>
       </header>
+      )}
 
-      <main className={styles.mainWorkspace}>
+      <main className={styles.mainWorkspace} style={isEmbedded ? { justifyContent: 'center', width: '100%', maxWidth: '100%', padding: '20px 0' } : undefined}>
         {/* Left Sidebar: Thumbnails */}
+        {!isEmbedded && (
         <aside className={`${styles.sidebarLeft} ${showMobileSidebar ? styles.sidebarLeftMobileVisible : ''}`}>
           <div className={styles.sidebarHeader}>
             <span className={styles.sidebarTitle}>Thumbnails</span>
@@ -891,6 +895,7 @@ function ProposalPreviewContent() {
             ))}
           </div>
         </aside>
+        )}
 
         {/* Center Canvas: PDF Preview */}
         <div className={styles.centerCanvas}>
@@ -1103,6 +1108,7 @@ function ProposalPreviewContent() {
         </div>
 
         {/* Right Sidebar: Properties */}
+        {!isEmbedded && (
         <aside className={styles.sidebarRight}>
           <div className={styles.sidebarHeader}>
             <span className={styles.sidebarTitle}>DOCUMENT SETTINGS</span>
@@ -1404,6 +1410,7 @@ function ProposalPreviewContent() {
             </button>
           </div>
         </aside>
+        )}
 
       </main>
 

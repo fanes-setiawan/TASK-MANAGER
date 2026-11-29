@@ -1,8 +1,10 @@
+/* Clean & Consistent Typography & Design System */
 .container {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 28px 32px;
+  padding: 24px 32px;
   max-width: 1560px;
   margin: 0 auto;
   width: 100%;
@@ -20,19 +22,20 @@
   gap: 16px;
   background: white;
   padding: 16px 24px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .headerLeft h2 {
-  font-size: 24px;
+  font-size: 22px;
   color: #0f172a;
   font-weight: 700;
   margin: 0 0 4px 0;
   display: flex;
   align-items: center;
   gap: 10px;
+  letter-spacing: -0.01em;
 }
 
 .headerLeft p {
@@ -68,7 +71,7 @@
 
 .tabBtn:hover {
   color: #0f172a;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .tabBtnActive {
@@ -86,14 +89,13 @@
 
 .summaryCard {
   background: white;
-  border-radius: 14px;
-  padding: 20px;
+  border-radius: 12px;
+  padding: 18px 20px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  position: relative;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -117,15 +119,16 @@
 }
 
 .summaryIcon {
-  font-size: 20px !important;
-  padding: 8px;
-  border-radius: 10px;
+  font-size: 18px !important;
+  padding: 6px;
+  border-radius: 8px;
 }
 
 .summaryValue {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   color: #0f172a;
+  letter-spacing: -0.01em;
 }
 
 .summarySubtext {
@@ -145,11 +148,11 @@
   margin-top: 4px;
 }
 
-/* Payment Progress Bar Banner (Point 6) */
+/* Payment Progress Bar Banner */
 .paymentProgressBarCard {
   background: white;
-  border-radius: 14px;
-  padding: 20px 24px;
+  border-radius: 12px;
+  padding: 18px 22px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   display: flex;
@@ -204,7 +207,7 @@
 
 .multiProgressBar {
   width: 100%;
-  height: 14px;
+  height: 12px;
   background: #f1f5f9;
   border-radius: 999px;
   overflow: hidden;
@@ -223,23 +226,23 @@
   transition: width 0.4s ease;
 }
 
-/* Filter Bar (Point 7) */
+/* Filter Bar */
 .filterBar {
   background: white;
-  border-radius: 14px;
-  padding: 16px 20px;
+  border-radius: 12px;
+  padding: 14px 18px;
   border: 1px solid #e2e8f0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
 }
 
 .filterLeft {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -257,14 +260,15 @@
 }
 
 .searchInput {
-  padding: 9px 36px 9px 38px;
+  padding: 8px 34px 8px 36px;
   border: 1.5px solid #cbd5e1;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
-  width: 260px;
+  width: 250px;
   outline: none;
   transition: all 0.2s;
   background: #ffffff;
+  font-family: inherit;
 }
 
 .searchInput:focus {
@@ -282,19 +286,20 @@
   padding: 2px;
   display: flex;
   align-items: center;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .filterSelect {
-  padding: 9px 14px;
+  padding: 8px 12px;
   border: 1.5px solid #cbd5e1;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
   color: #334155;
   background-color: white;
   outline: none;
   cursor: pointer;
+  font-family: inherit;
   transition: all 0.2s;
 }
 
@@ -316,12 +321,12 @@
   border: 1px solid #bfdbfe;
 }
 
-/* Horizontal Scroll Table Container (Point 10) */
+/* Horizontal Scroll Table */
 .tableScrollWrapper {
   background: white;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid #cbd5e1;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   overflow-x: auto;
   position: relative;
   -webkit-overflow-scrolling: touch;
@@ -332,7 +337,7 @@
 }
 
 .tableScrollWrapper::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f8fafc;
 }
 
 .tableScrollWrapper::-webkit-scrollbar-thumb {
@@ -349,29 +354,30 @@
   border-collapse: collapse;
   text-align: left;
   font-size: 13px;
-  min-width: 1400px; /* Point 10: Ensures no truncation, scrolls smoothly */
+  min-width: 1280px;
+  font-family: inherit;
 }
 
-/* Spreadsheet Headers */
+/* Elegant Table Header */
 .superHeaderRow th {
-  background-color: #9fc5e8;
-  color: #0f172a;
+  background-color: #f1f5f9;
+  color: #1e293b;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.5px;
   padding: 10px 14px;
-  border: 1px solid #82b2dd;
+  border: 1px solid #cbd5e1;
   text-align: center;
 }
 
 .subHeaderRow th {
-  background-color: #cfe2f3;
-  color: #1e293b;
+  background-color: #f8fafc;
+  color: #475569;
   font-weight: 600;
   font-size: 12px;
   padding: 8px 12px;
-  border: 1px solid #b6d3eb;
+  border: 1px solid #e2e8f0;
   text-align: center;
 }
 
@@ -381,7 +387,7 @@
 }
 
 .sheetTable td {
-  padding: 10px 12px;
+  padding: 11px 14px;
   border: 1px solid #e2e8f0;
   color: #1e293b;
   vertical-align: middle;
@@ -401,6 +407,50 @@
   font-weight: 700;
   color: #0f172a;
   font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+/* Service Category Badge */
+.categoryBadgeRilis {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  width: fit-content;
+  border: 1px solid #bfdbfe;
+}
+
+.categoryBadgeUpdate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #f5f3ff;
+  color: #6d28d9;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  width: fit-content;
+  border: 1px solid #ddd6fe;
+}
+
+.categoryBadgeAkun {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #ecfdf5;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  width: fit-content;
+  border: 1px solid #a7f3d0;
 }
 
 .statusActivePill {
@@ -411,7 +461,7 @@
   color: #15803d;
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 12px;
   width: fit-content;
   cursor: pointer;
@@ -431,7 +481,7 @@
   color: #64748b;
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 12px;
   width: fit-content;
   cursor: pointer;
@@ -439,11 +489,7 @@
   transition: all 0.2s;
 }
 
-.statusInactivePill:hover {
-  opacity: 0.85;
-}
-
-/* Phone & Copy (Point 9) */
+/* Phone & Copy */
 .phoneWrapper {
   display: flex;
   align-items: center;
@@ -457,7 +503,7 @@
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   text-decoration: none;
 }
 
@@ -470,7 +516,7 @@
   border: none;
   color: #94a3b8;
   cursor: pointer;
-  padding: 3px;
+  padding: 2px;
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -483,11 +529,11 @@
   background: #eff6ff;
 }
 
-/* Proposal & File Buttons (Point 4 & 11) */
+/* Document & Actions Col */
 .docActionsCol {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   justify-content: center;
 }
 
@@ -503,7 +549,6 @@
   color: #475569;
   cursor: pointer;
   transition: all 0.2s;
-  text-decoration: none;
 }
 
 .btnActionIcon:hover {
@@ -514,13 +559,13 @@
 
 /* Status Badges */
 .badgeLunas {
-  background-color: #166534;
+  background-color: #15803d;
   color: #ffffff;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 16px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -532,11 +577,11 @@
 .badgeDP {
   background-color: #ea580c;
   color: #ffffff;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 16px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -546,13 +591,13 @@
 }
 
 .badgeBelumBayar {
-  background-color: #94a3b8;
+  background-color: #64748b;
   color: #ffffff;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 16px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -564,7 +609,7 @@
 .badgeBatal {
   background-color: #dc2626;
   color: #ffffff;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 16px;
   font-size: 12px;
   font-weight: 700;
@@ -626,7 +671,7 @@
   border-color: #fca5a5;
 }
 
-/* Standardized Buttons (Point 11) */
+/* Standardized Buttons */
 .btnPrimary {
   display: inline-flex;
   align-items: center;
@@ -635,12 +680,13 @@
   color: white;
   border: none;
   padding: 9px 18px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+  font-family: inherit;
 }
 
 .btnPrimary:hover {
@@ -655,11 +701,12 @@
   color: #334155;
   border: 1px solid #cbd5e1;
   padding: 9px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  font-family: inherit;
 }
 
 .btnSecondary:hover {
@@ -675,12 +722,13 @@
   color: white;
   border: none;
   padding: 9px 18px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
+  font-family: inherit;
 }
 
 .btnEmerald:hover {
@@ -691,7 +739,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -702,7 +750,7 @@
 
 .modalContent {
   background: white;
-  border-radius: 16px;
+  border-radius: 14px;
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
@@ -710,10 +758,11 @@
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
+  font-family: inherit;
 }
 
 .modalHeader {
-  padding: 20px 24px;
+  padding: 18px 24px;
   border-bottom: 1px solid #e2e8f0;
   display: flex;
   justify-content: space-between;
@@ -722,7 +771,7 @@
 
 .modalHeader h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   color: #0f172a;
   font-weight: 700;
 }
@@ -738,7 +787,7 @@
 }
 
 .modalBody {
-  padding: 24px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -751,8 +800,8 @@
   justify-content: flex-end;
   gap: 12px;
   background-color: #f8fafc;
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
 }
 
 .formGrid2 {
@@ -779,6 +828,7 @@
   border-radius: 8px;
   font-size: 14px;
   outline: none;
+  font-family: inherit;
 }
 
 .formInput:focus {
@@ -786,18 +836,7 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Custom Share Split Box (Point 5) */
-.customSplitBox {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* Analytics & Charts View (Point 8 & 13) */
+/* Charts Grid */
 .chartsGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -812,7 +851,7 @@
 
 .chartCard {
   background: white;
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 24px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
@@ -828,7 +867,7 @@
 }
 
 .chartTitle {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: #0f172a;
   display: flex;
@@ -836,14 +875,17 @@
   gap: 8px;
 }
 
-/* Renewals dedicated view (Point 12) */
+/* Renewals dedicated view */
 .renewalsHeaderBar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
-  margin-bottom: 8px;
+  background: white;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
 }
 
 .emptyState {

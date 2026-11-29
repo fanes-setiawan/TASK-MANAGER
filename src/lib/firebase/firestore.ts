@@ -84,6 +84,7 @@ export interface ProjectData {
   configJson: string;
   projectType?: "personal" | "team"; // default: "personal"
   // Team investment & app release tracking
+  serviceCategory?: "Jasa Rilis Aplikasi" | "Update Aplikasi" | "Jasa Pembuatan Akun" | string;
   appStatus?: "active" | "inactive";
   uploadDate?: string;
   releaseDate?: string;
