@@ -1458,7 +1458,7 @@ export default function TeamProjectsPage() {
                     if (iframe && iframe.contentWindow) {
                       iframe.contentWindow.print();
                     } else {
-                      window.open(`/dashboard/proposal-preview?projectId=${previewProposalProject.id}&autoPrint=true`, "_blank");
+                      window.open(`/proposal-paper/${previewProposalProject.id}?autoPrint=true`, "_blank");
                     }
                   }}
                   title="Cetak atau Simpan sebagai PDF"
@@ -1477,10 +1477,10 @@ export default function TeamProjectsPage() {
               </div>
             </div>
 
-            <div style={{ flex: 1, padding: "0", background: "#f8fafc", position: "relative", overflow: "hidden" }}>
+            <div style={{ flex: 1, padding: "0", background: "#f1f5f9", position: "relative", overflow: "hidden" }}>
               <iframe 
                 id="proposalIframe"
-                src={`/dashboard/proposal-preview?projectId=${previewProposalProject.id}&embedded=true`}
+                src={`/proposal-paper/${previewProposalProject.id}`}
                 style={{ width: "100%", height: "100%", border: "none" }}
                 title={`Proposal ${previewProposalProject.projectName}`}
               />

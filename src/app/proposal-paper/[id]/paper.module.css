@@ -1,0 +1,376 @@
+.paperContainer {
+  min-height: 100vh;
+  background-color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 48px 16px;
+  box-sizing: border-box;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1e293b;
+  overflow-x: auto;
+}
+
+.pdfPage {
+  width: 794px; /* Standard A4 width at 96 DPI */
+  min-height: 1123px; /* Standard A4 height */
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin-bottom: 28px;
+  color: #334155;
+  border-radius: 2px;
+}
+
+.pdfAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 100%;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+
+.pdfContent {
+  padding: 36px 40px 32px 44px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* Header */
+.pdfHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.pdfLogoBox {
+  display: flex;
+  align-items: center;
+}
+
+.pdfMetaBox {
+  display: flex;
+  gap: 16px;
+  background: #f8fafc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.pdfMetaItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdfMetaValue {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* Info Grid */
+.pdfInfoGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 36px;
+  margin-bottom: 28px;
+}
+
+.pdfInfoCol h4 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pdfInfoCol h5 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pdfInfoRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.pdfInfoRow .material-symbols-outlined {
+  font-size: 16px;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+/* Table Area */
+.pdfTableArea {
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.pdfTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pdfTable th {
+  padding: 10px 14px;
+  text-align: left;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.pdfTable th:first-child {
+  border-top-left-radius: 6px;
+}
+
+.pdfTable th:last-child {
+  border-top-right-radius: 6px;
+}
+
+.pdfTable td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.modRow td {
+  background-color: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background-color: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.modTitle {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.modTotal {
+  font-weight: 700;
+  font-size: 13.5px;
+  text-align: right;
+}
+
+.subRow td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: 12.5px;
+}
+
+.subTaskWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.treeLine {
+  position: absolute;
+  left: -20px;
+  top: -18px;
+  width: 14px;
+  height: 30px;
+  border-left: 2px solid #cbd5e1;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.treeLineLast {
+  height: 30px;
+}
+
+.treeLineFirstOnPage {
+  top: -8px !important;
+  height: 20px !important;
+}
+
+.subIndex {
+  font-weight: 600;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.subName {
+  font-weight: 600;
+  color: #334155;
+}
+
+.subDesc {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.subPrice {
+  text-align: right;
+  font-weight: 500;
+  color: #334155;
+  font-size: 12.5px;
+}
+
+/* Summary Area */
+.pdfSummaryArea {
+  display: flex;
+  background-color: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-top: auto;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.pdfSummaryIcon {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-right: 1px solid #e2e8f0;
+  width: 140px;
+  background-color: #ffffff;
+}
+
+.pdfSummaryTotals {
+  flex: 1;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pdfSummaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.pdfSummaryRowTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pdfGrandTotal {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* Footer Banner */
+.pdfBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 16px 24px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pdfBannerCenter {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  font-size: 12px;
+  align-items: center;
+}
+
+.pdfBannerCenter div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdfBannerCenter .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.pdfBannerRight {
+  display: flex;
+  align-items: center;
+}
+
+/* Print CSS */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body, html {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .paperContainer {
+    padding: 0 !important;
+    background: #ffffff !important;
+    min-height: auto !important;
+    display: block !important;
+  }
+
+  .pdfPage {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    overflow: hidden !important;
+  }
+
+  .pdfContent {
+    padding: 24px 32px !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
