@@ -764,38 +764,6 @@ export default function TeamProjectsPage() {
         </div>
       </div>
 
-      {/* Payment Progress Bar */}
-      <div className={styles.paymentProgressBarCard}>
-        <div className={styles.paymentProgressHeader}>
-          <div className={styles.paymentProgressTitle}>
-            <span className="material-symbols-outlined" style={{ color: "#2563eb", fontSize: "20px" }}>trending_up</span>
-            Progres Pembayaran Tagihan
-          </div>
-          <div className={styles.paymentProgressLegend}>
-            <div className={styles.legendItem}>
-              <span className={styles.legendDotPaid}></span>
-              <span><strong>Sudah Lunas:</strong> {formatRupiah(metrics.totalCollected)} ({metrics.paidPercent}%)</span>
-            </div>
-            <div className={styles.legendItem}>
-              <span className={styles.legendDotUnpaid}></span>
-              <span><strong>Belum Lunas:</strong> {formatRupiah(metrics.totalUnpaid)} ({metrics.unpaidPercent}%)</span>
-            </div>
-          </div>
-        </div>
-        <div className={styles.multiProgressBar}>
-          <div 
-            className={styles.progressSegmentPaid} 
-            style={{ width: `${metrics.paidPercent}%` }}
-            title={`Sudah Lunas: ${formatRupiah(metrics.totalCollected)} (${metrics.paidPercent}%)`}
-          ></div>
-          <div 
-            className={styles.progressSegmentUnpaid} 
-            style={{ width: `${metrics.unpaidPercent}%` }}
-            title={`Belum Lunas: ${formatRupiah(metrics.totalUnpaid)} (${metrics.unpaidPercent}%)`}
-          ></div>
-        </div>
-      </div>
-
       {/* TAB 1: Tabel Aplikasi */}
       {activeTab === "table" && (
         <>
