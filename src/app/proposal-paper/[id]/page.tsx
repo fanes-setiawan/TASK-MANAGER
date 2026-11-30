@@ -53,7 +53,7 @@ function ProposalPaperContent() {
 
       if (finalData) {
         setCustomProjectName(finalData.projectName || "Proyek Aplikasi");
-        setCustomClientName(finalData.clientName || finalData.company || "");
+        setCustomClientName(finalData.clientName || finalData.documentSettings?.customClientName || finalData.company || "");
 
         if (finalData.notes) setNotes(finalData.notes);
 
@@ -62,7 +62,7 @@ function ProposalPaperContent() {
           if (ds.logoUrl) setLogoUrl(ds.logoUrl);
           if (ds.themeColor && ds.themeColor !== "#000000") setThemeColor(ds.themeColor);
           if (ds.customProjectName) setCustomProjectName(ds.customProjectName);
-          if (ds.customClientName) setCustomClientName(ds.customClientName);
+          if (!finalData.clientName && ds.customClientName) setCustomClientName(ds.customClientName);
           if (ds.projectDescription) setProjectDescription(ds.projectDescription);
           if (ds.estimatedDuration) setEstimatedDuration(ds.estimatedDuration);
           if (ds.notes) setNotes(ds.notes);
@@ -336,28 +336,33 @@ function ProposalPaperContent() {
 
                 {/* Info Grid */}
                 <div className={styles.pdfInfoGrid}>
-                  {/* Left Column: Client / Company */}
+                  {/* Left Column: Client / Penitip */}
                   <div className={styles.pdfInfoCol}>
                     <h4 style={{ color: themeColor }}>
                       {projectData.clientLogoUrl ? (
                         <img src={projectData.clientLogoUrl} alt="Logo Klien" style={{ maxHeight: 22, maxWidth: 70, objectFit: 'contain' }} />
                       ) : (
-                        <span className="material-symbols-outlined" style={{ color: themeColor }}>business</span>
+                        <span className="material-symbols-outlined" style={{ color: themeColor }}>person</span>
                       )}
-                      {projectData.company || "FANMOB"}
+                      INFORMASI KLIEN / PENITIP
                     </h4>
 
-                    {projectData.serviceCategory && (
-                      <div className={styles.pdfInfoRow} style={{ fontWeight: 600, color: "#1e293b" }}>
-                        <span className="material-symbols-outlined">design_services</span>
-                        {projectData.serviceCategory}
+                    <div className={styles.pdfInfoRow} style={{ fontWeight: 700, color: "#0f172a", fontSize: "14px" }}>
+                      <span className="material-symbols-outlined">badge</span>
+                      {customClientName || projectData.clientName || "-"}
+                    </div>
+
+                    {projectData.phone && (
+                      <div className={styles.pdfInfoRow}>
+                        <span className="material-symbols-outlined">call</span>
+                        <span>WhatsApp: <strong>{projectData.phone}</strong></span>
                       </div>
                     )}
 
-                    {customClientName && (
+                    {projectData.company && projectData.company !== "FANMOB" && projectData.company !== customClientName && (
                       <div className={styles.pdfInfoRow}>
-                        <span className="material-symbols-outlined">badge</span>
-                        {customClientName}
+                        <span className="material-symbols-outlined">business</span>
+                        {projectData.company}
                       </div>
                     )}
 
@@ -368,17 +373,19 @@ function ProposalPaperContent() {
                       </div>
                     )}
 
-                    {projectData.phone && (
+                    {projectData.address && (
                       <div className={styles.pdfInfoRow}>
-                        <span className="material-symbols-outlined">call</span>
-                        {projectData.phone}
+                        <span className="material-symbols-outlined">location_on</span>
+                        {projectData.address}
                       </div>
                     )}
 
-                    <div className={styles.pdfInfoRow}>
-                      <span className="material-symbols-outlined">location_on</span>
-                      {projectData.address || "Jl. Kopen Utama No.4, Banteng, Sinduharjo, Kec. Ngaglik, Sleman, D.I. Yogyakarta 55581"}
-                    </div>
+                    {projectData.serviceCategory && (
+                      <div className={styles.pdfInfoRow} style={{ fontWeight: 600, color: "#2563eb", marginTop: "4px" }}>
+                        <span className="material-symbols-outlined">design_services</span>
+                        {projectData.serviceCategory}
+                      </div>
+                    )}
                   </div>
 
                   {/* Right Column: Project Info */}
@@ -525,3 +532,4 @@ export default function ProposalPaperPage() {
     </Suspense>
   );
 }
+

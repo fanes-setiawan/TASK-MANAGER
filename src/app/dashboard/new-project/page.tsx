@@ -376,20 +376,48 @@ export default function NewProjectPage() {
               <input className={styles.input} type="text" placeholder="e.g. Fintech Mobile App v3" value={formData.projectName} onChange={e => setFormData({...formData, projectName: e.target.value})} />
             </div>
             <div className={styles.inputGroup}>
-              <label className={styles.label}>Client Name</label>
-              <input className={styles.input} type="text" placeholder="e.g. Acme Corp" value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} />
+              <label className={styles.label}>
+                {formData.projectType === "team" ? "Nama Klien (Penitip Aplikasi) *" : "Client Name"}
+              </label>
+              <input 
+                className={styles.input} 
+                type="text" 
+                placeholder={formData.projectType === "team" ? "Contoh: Haikal Zaky, Pak Maryo" : "e.g. Acme Corp"} 
+                value={formData.clientName} 
+                onChange={e => setFormData({...formData, clientName: e.target.value})} 
+              />
+              {formData.projectType === "team" && (
+                <small style={{ fontSize: "11px", color: "#64748b", marginTop: "3px", display: "block" }}>
+                  💡 Nama pemilik atau mitra yang menitipkan aplikasi kepada Anda
+                </small>
+              )}
             </div>
             <div className={styles.inputGroup}>
-              <label className={styles.label}>Company</label>
-              <input className={styles.input} type="text" placeholder="Entity name" value={formData.company} onChange={e => setFormData({...formData, company: e.target.value})} />
+              <label className={styles.label}>
+                {formData.projectType === "team" ? "Perusahaan / Brand (Opsional)" : "Company"}
+              </label>
+              <input className={styles.input} type="text" placeholder={formData.projectType === "team" ? "e.g. RVM Mobile Corp" : "Entity name"} value={formData.company} onChange={e => setFormData({...formData, company: e.target.value})} />
             </div>
             <div className={styles.inputGroup}>
               <label className={styles.label}>Email Address</label>
               <input className={styles.input} type="email" placeholder="contact@client.com" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
             </div>
             <div className={styles.inputGroup}>
-              <label className={styles.label}>Phone Number</label>
-              <input className={styles.input} type="tel" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
+              <label className={styles.label}>
+                {formData.projectType === "team" ? "Nomor WhatsApp / HP Penitip *" : "Phone Number"}
+              </label>
+              <input 
+                className={styles.input} 
+                type="tel" 
+                placeholder={formData.projectType === "team" ? "Contoh: 085777131017 (Nomor si penitip)" : "+1 (555) 000-0000"} 
+                value={formData.phone} 
+                onChange={e => setFormData({...formData, phone: e.target.value})} 
+              />
+              {formData.projectType === "team" && (
+                <small style={{ fontSize: "11px", color: "#64748b", marginTop: "3px", display: "block" }}>
+                  💡 Masukkan nomor kontak si penitip (bukan nomor Anda) agar tombol WhatsApp langsung menghubungi mereka
+                </small>
+              )}
             </div>
             <div className={styles.inputGroup}>
               <label className={styles.label}>Address</label>

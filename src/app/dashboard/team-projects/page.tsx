@@ -339,6 +339,11 @@ export default function TeamProjectsPage() {
         mySharePercentage: Number(editForm.mySharePercentage) || 60,
         partnerSharePercentage: 100 - (Number(editForm.mySharePercentage) || 60),
         invoiceUrl: editForm.invoiceUrl,
+        documentSettings: {
+          ...(editingProject.documentSettings || {}),
+          customProjectName: editForm.projectName.trim(),
+          customClientName: editForm.clientName.trim(),
+        }
       };
 
       await updateProject(editingProject.id, payload);
@@ -885,7 +890,7 @@ export default function TeamProjectsPage() {
                     />
                   </th>
                   <th style={{ width: "230px" }} className={styles.leftAlign}>NAMA APLIKASI</th>
-                  <th colSpan={2}>CLIENT</th>
+                  <th colSpan={2}>PENITIP / KLIEN</th>
                   <th colSpan={2}>TANGGAL</th>
                   <th colSpan={3}>TAGIHAN</th>
                   <th style={{ width: "130px" }}>KETERANGAN</th>
@@ -897,8 +902,8 @@ export default function TeamProjectsPage() {
                 <tr className={styles.subHeaderRow}>
                   <th></th>
                   <th className={styles.leftAlign}>Aplikasi & Layanan</th>
-                  <th>Nama</th>
-                  <th>Nomor Kontak</th>
+                  <th>Nama Penitip</th>
+                  <th>No. HP / WA</th>
                   <th>Upload</th>
                   <th>Release</th>
                   <th>Total Biaya</th>
@@ -1547,22 +1552,35 @@ export default function TeamProjectsPage() {
 
                 <div className={styles.formGrid2}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Nama Client</label>
+                    <label className={styles.formLabel}>
+                      Nama Klien (Penitip Aplikasi) *
+                    </label>
                     <input 
                       type="text" 
                       className={styles.formInput} 
+                      placeholder="Contoh: Haikal Zaky, Pak Maryo"
                       value={editForm.clientName}
                       onChange={e => setEditForm({ ...editForm, clientName: e.target.value })}
+                      required
                     />
+                    <small style={{ fontSize: "11px", color: "#64748b", marginTop: "3px", display: "block" }}>
+                      Nama klien / pemilik yang menitipkan rilis aplikasi
+                    </small>
                   </div>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Nomor WhatsApp/HP</label>
+                    <label className={styles.formLabel}>
+                      Nomor WhatsApp / HP Penitip *
+                    </label>
                     <input 
                       type="text" 
                       className={styles.formInput} 
+                      placeholder="Contoh: 085777131017"
                       value={editForm.phone}
                       onChange={e => setEditForm({ ...editForm, phone: e.target.value })}
                     />
+                    <small style={{ fontSize: "11px", color: "#64748b", marginTop: "3px", display: "block" }}>
+                      Nomor kontak si penitip (bukan nomor Anda)
+                    </small>
                   </div>
                 </div>
 
