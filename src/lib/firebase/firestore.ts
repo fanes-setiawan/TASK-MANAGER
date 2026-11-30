@@ -118,6 +118,10 @@ export interface ProjectData {
     themeColor?: string;
     customProjectName?: string;
     customClientName?: string;
+    customClientCompany?: string;
+    customClientEmail?: string;
+    customClientPhone?: string;
+    customClientAddress?: string;
     notes?: string;
     isDraft?: boolean;
     showPageNumbers?: boolean;

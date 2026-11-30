@@ -253,6 +253,10 @@ function ProposalPreviewContent() {
 
   const [customProjectName, setCustomProjectName] = useState("");
   const [customClientName, setCustomClientName] = useState("");
+  const [customClientCompany, setCustomClientCompany] = useState("");
+  const [customClientEmail, setCustomClientEmail] = useState("");
+  const [customClientPhone, setCustomClientPhone] = useState("");
+  const [customClientAddress, setCustomClientAddress] = useState("");
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 25, 200));
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 25, 50));
@@ -298,6 +302,10 @@ function ProposalPreviewContent() {
         themeColor,
         customProjectName,
         customClientName,
+        customClientCompany,
+        customClientEmail,
+        customClientPhone,
+        customClientAddress,
         notes,
         isDraft,
         showPageNumbers,
@@ -324,6 +332,10 @@ function ProposalPreviewContent() {
           themeColor,
           customProjectName,
           customClientName,
+          customClientCompany,
+          customClientEmail,
+          customClientPhone,
+          customClientAddress,
           notes,
           isDraft,
           showPageNumbers,
@@ -378,7 +390,15 @@ function ProposalPreviewContent() {
           if (ds.customProjectName !== undefined) setCustomProjectName(ds.customProjectName);
           else setCustomProjectName(finalData?.projectName || "");
           if (ds.customClientName !== undefined) setCustomClientName(ds.customClientName);
-          else setCustomClientName(finalData?.clientName || finalData?.company || "");
+          else setCustomClientName(finalData?.clientName || "");
+          if (ds.customClientCompany !== undefined) setCustomClientCompany(ds.customClientCompany);
+          else setCustomClientCompany(finalData?.company || "");
+          if (ds.customClientEmail !== undefined) setCustomClientEmail(ds.customClientEmail);
+          else setCustomClientEmail(finalData?.email || "");
+          if (ds.customClientPhone !== undefined) setCustomClientPhone(ds.customClientPhone);
+          else setCustomClientPhone(finalData?.phone || "");
+          if (ds.customClientAddress !== undefined) setCustomClientAddress(ds.customClientAddress);
+          else setCustomClientAddress(finalData?.address || "");
           if (ds.notes !== undefined) setNotes(ds.notes);
           if (ds.isDraft !== undefined) setIsDraft(ds.isDraft);
           if (ds.showPageNumbers !== undefined) setShowPageNumbers(ds.showPageNumbers);
@@ -392,7 +412,11 @@ function ProposalPreviewContent() {
           if (ds.projectDescription !== undefined) setProjectDescription(ds.projectDescription);
         } else {
           setCustomProjectName(finalData?.projectName || "");
-          setCustomClientName(finalData?.clientName || finalData?.company || "");
+          setCustomClientName(finalData?.clientName || "");
+          setCustomClientCompany(finalData?.company || "");
+          setCustomClientEmail(finalData?.email || "");
+          setCustomClientPhone(finalData?.phone || "");
+          setCustomClientAddress(finalData?.address || "");
         }
         
         // Fetch views initially and setup polling
@@ -953,21 +977,35 @@ function ProposalPreviewContent() {
                         {/* Info Grid */}
                         <div className={styles.pdfInfoGrid}>
                           <div className={styles.pdfInfoCol}>
-                            <h4 style={{ color: themeColor, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              {projectData?.clientLogoUrl ? (
-                                <img src={projectData.clientLogoUrl} alt="Company Logo" style={{ maxHeight: 24, maxWidth: 80, objectFit: 'contain' }} />
-                              ) : (
-                                <span className="material-symbols-outlined">person</span>
-                              )}
-                              {projectData?.company || "Company"}
-                            </h4>
-                            {customClientName && <div className={styles.pdfInfoRow}><span className="material-symbols-outlined">badge</span> {customClientName}</div>}
-                            {projectData?.email && <div className={styles.pdfInfoRow}><span className="material-symbols-outlined">mail</span> {projectData.email}</div>}
-                            {projectData?.phone && <div className={styles.pdfInfoRow}><span className="material-symbols-outlined">call</span> {projectData.phone}</div>}
-                            {projectData?.address && (
+                            {(customClientCompany || projectData?.clientLogoUrl) && (
+                              <h4 style={{ color: themeColor, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {projectData?.clientLogoUrl ? (
+                                  <img src={projectData.clientLogoUrl} alt="Company Logo" style={{ maxHeight: 24, maxWidth: 80, objectFit: 'contain' }} />
+                                ) : (
+                                  <span className="material-symbols-outlined">domain</span>
+                                )}
+                                {customClientCompany || "Company"}
+                              </h4>
+                            )}
+                            {customClientName && (
+                              <div className={styles.pdfInfoRow}>
+                                <span className="material-symbols-outlined">person</span> {customClientName}
+                              </div>
+                            )}
+                            {customClientEmail && (
+                              <div className={styles.pdfInfoRow}>
+                                <span className="material-symbols-outlined">mail</span> {customClientEmail}
+                              </div>
+                            )}
+                            {customClientPhone && (
+                              <div className={styles.pdfInfoRow}>
+                                <span className="material-symbols-outlined">call</span> {customClientPhone}
+                              </div>
+                            )}
+                            {customClientAddress && (
                               <div className={styles.pdfInfoRow} style={{ alignItems: 'flex-start' }}>
                                 <span className="material-symbols-outlined" style={{ marginTop: '2px' }}>location_on</span>
-                                <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>{projectData.address}</div>
+                                <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>{customClientAddress}</div>
                               </div>
                             )}
                           </div>
@@ -1284,7 +1322,23 @@ function ProposalPreviewContent() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
                 <label className={styles.propLabel}>Client Name</label>
-                <input className={styles.inputField} type="text" value={customClientName} onChange={(e) => setCustomClientName(e.target.value)} />
+                <input className={styles.inputField} type="text" value={customClientName} onChange={(e) => setCustomClientName(e.target.value)} placeholder="Nama PIC / Klien" />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
+                <label className={styles.propLabel}>Client Company / Brand</label>
+                <input className={styles.inputField} type="text" value={customClientCompany} onChange={(e) => setCustomClientCompany(e.target.value)} placeholder="Nama Perusahaan / Organisasi" />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
+                <label className={styles.propLabel}>Client Email</label>
+                <input className={styles.inputField} type="email" value={customClientEmail} onChange={(e) => setCustomClientEmail(e.target.value)} placeholder="email@client.com" />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
+                <label className={styles.propLabel}>Client Phone / WhatsApp</label>
+                <input className={styles.inputField} type="text" value={customClientPhone} onChange={(e) => setCustomClientPhone(e.target.value)} placeholder="+62 ..." />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
+                <label className={styles.propLabel}>Client Address</label>
+                <textarea className={styles.inputField} value={customClientAddress} onChange={(e) => setCustomClientAddress(e.target.value)} style={{ minHeight: 50, resize: 'vertical', fontFamily: 'inherit' }} placeholder="Alamat lengkap klien..." />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
                 <label className={styles.propLabel}>Estimated Duration</label>

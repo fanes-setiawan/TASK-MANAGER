@@ -132,6 +132,10 @@ function SharePreviewContent() {
 
   const [customProjectName, setCustomProjectName] = useState("");
   const [customClientName, setCustomClientName] = useState("");
+  const [customClientCompany, setCustomClientCompany] = useState("");
+  const [customClientEmail, setCustomClientEmail] = useState("");
+  const [customClientPhone, setCustomClientPhone] = useState("");
+  const [customClientAddress, setCustomClientAddress] = useState("");
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 25, 200));
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 25, 50));
@@ -214,7 +218,15 @@ function SharePreviewContent() {
             if (ds.customProjectName !== undefined) setCustomProjectName(ds.customProjectName);
             else setCustomProjectName(finalData.projectName || "");
             if (ds.customClientName !== undefined) setCustomClientName(ds.customClientName);
-            else setCustomClientName(finalData?.clientName || finalData?.company || "");
+            else setCustomClientName(finalData?.clientName || "");
+            if (ds.customClientCompany !== undefined) setCustomClientCompany(ds.customClientCompany);
+            else setCustomClientCompany(finalData?.company || "");
+            if (ds.customClientEmail !== undefined) setCustomClientEmail(ds.customClientEmail);
+            else setCustomClientEmail(finalData?.email || "");
+            if (ds.customClientPhone !== undefined) setCustomClientPhone(ds.customClientPhone);
+            else setCustomClientPhone(finalData?.phone || "");
+            if (ds.customClientAddress !== undefined) setCustomClientAddress(ds.customClientAddress);
+            else setCustomClientAddress(finalData?.address || "");
             if (ds.notes !== undefined) setNotes(ds.notes);
             if (ds.isDraft !== undefined) setIsDraft(ds.isDraft);
             if (ds.showPageNumbers !== undefined) setShowPageNumbers(ds.showPageNumbers);
@@ -228,7 +240,11 @@ function SharePreviewContent() {
             if (ds.projectDescription !== undefined) setProjectDescription(ds.projectDescription);
           } else {
             setCustomProjectName(finalData.projectName || "");
-            setCustomClientName(finalData.clientName || finalData.company || "");
+            setCustomClientName(finalData?.clientName || "");
+            setCustomClientCompany(finalData?.company || "");
+            setCustomClientEmail(finalData?.email || "");
+            setCustomClientPhone(finalData?.phone || "");
+            setCustomClientAddress(finalData?.address || "");
           }
         } else {
           setAccessDenied(true);
@@ -582,21 +598,35 @@ function SharePreviewContent() {
                         {/* Info Grid */}
                         <div className={styles.pdfInfoGrid}>
                           <div className={styles.pdfInfoCol}>
-                            <h4 style={{ color: themeColor, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              {projectData?.clientLogoUrl ? (
-                                <img src={projectData.clientLogoUrl} alt="Company Logo" style={{ maxHeight: 24, maxWidth: 80, objectFit: 'contain' }} />
-                              ) : (
-                                <span className="material-symbols-outlined">person</span>
-                              )}
-                              {projectData?.company || "Company"}
-                            </h4>
-                            {customClientName && <div className={styles.pdfInfoRow}><span className="material-symbols-outlined">badge</span> {customClientName}</div>}
-                            {projectData?.email && <div className={styles.pdfInfoRow}><span className="material-symbols-outlined">mail</span> {projectData.email}</div>}
-                            {projectData?.phone && <div className={styles.pdfInfoRow}><span className="material-symbols-outlined">call</span> {projectData.phone}</div>}
-                            {projectData?.address && (
+                            {(customClientCompany || projectData?.clientLogoUrl) && (
+                              <h4 style={{ color: themeColor, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {projectData?.clientLogoUrl ? (
+                                  <img src={projectData.clientLogoUrl} alt="Company Logo" style={{ maxHeight: 24, maxWidth: 80, objectFit: 'contain' }} />
+                                ) : (
+                                  <span className="material-symbols-outlined">domain</span>
+                                )}
+                                {customClientCompany || "Company"}
+                              </h4>
+                            )}
+                            {customClientName && (
+                              <div className={styles.pdfInfoRow}>
+                                <span className="material-symbols-outlined">person</span> {customClientName}
+                              </div>
+                            )}
+                            {customClientEmail && (
+                              <div className={styles.pdfInfoRow}>
+                                <span className="material-symbols-outlined">mail</span> {customClientEmail}
+                              </div>
+                            )}
+                            {customClientPhone && (
+                              <div className={styles.pdfInfoRow}>
+                                <span className="material-symbols-outlined">call</span> {customClientPhone}
+                              </div>
+                            )}
+                            {customClientAddress && (
                               <div className={styles.pdfInfoRow} style={{ alignItems: 'flex-start' }}>
                                 <span className="material-symbols-outlined" style={{ marginTop: '2px' }}>location_on</span>
-                                <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>{projectData.address}</div>
+                                <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>{customClientAddress}</div>
                               </div>
                             )}
                           </div>
